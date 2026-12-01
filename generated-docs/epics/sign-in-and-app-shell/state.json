@@ -24,14 +24,15 @@
       "Check that while the idle warning is open, moving the mouse or typing does not dismiss it. You have to choose a button.",
       "Check multiple tabs: the 8-hour limit is shared by all your open tabs, but each tab keeps its own idle clock, so an idle background tab can show the warning and sign you out of every tab.",
       "Idle settings: if only one of SESSION_IDLE_TIMEOUT_MINUTES / SESSION_INACTIVITY_COUNTDOWN_SECONDS is missing or invalid, only that one falls back to its default (e.g. a 5-minute timeout with no countdown gives a 60-second warning). Both reset to 15 min / 60 s only when the countdown wouldn't be shorter than the timeout. Both must be whole numbers. Is that what you want?",
-      "Idle warning title for longer countdowns: \"You'll be signed out in 1 minute 30 seconds\" or \"…in 2 minutes\". Up to 60 it stays in seconds. Is that wording OK?"
+      "Idle warning title for longer countdowns: \"You'll be signed out in 1 minute 30 seconds\" or \"…in 2 minutes\". Up to 60 it stays in seconds. Is that wording OK?",
+      "If you sign out in another tab (or your session ends on the server), a tab that's already open keeps showing its screen until you do something that needs the server. Then it goes to sign-in. Is that OK for now?"
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "BUILD",
+  "phase": "EPIC-END",
   "stories": {
     "1": {
       "storyId": "804cbd33-1562-427a-b201-7870817fa6fc",
@@ -63,5 +64,5 @@
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-01T14:26:25.794Z"
+  "lastUpdated": "2026-12-01T14:33:43.409Z"
 }

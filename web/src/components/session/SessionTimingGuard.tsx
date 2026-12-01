@@ -10,6 +10,7 @@ import {
   DEFAULT_SESSION_IDLE_SETTINGS,
   SESSION_TIMING_CHECK_INTERVAL_MS,
   type SessionIdleSettings,
+  readStoredSignInTime,
   sessionTimingStateAt,
   signInTimeOrNow,
   USER_ACTIVITY_EVENTS,
@@ -44,6 +45,7 @@ export function SessionTimingGuard({
   const isWarningOpenRef = useRef(false);
   const lastActivityAtRef = useRef<number | null>(null);
   const lastAutomaticSignOutAtRef = useRef<number | null>(null);
+  const tabSignedInAtRef = useRef<number | null>(null);
 
   const showWarning = (shouldShow: boolean) => {
     isWarningOpenRef.current = shouldShow;
@@ -59,9 +61,15 @@ export function SessionTimingGuard({
     const now = Date.now();
 
     // Read on every check: signing in again in another tab starts a new 8-hour window.
+    // With nothing stored (storage blocked, or another tab signed out and forgot it),
+    // keep this tab's last known sign-in time rather than starting a fresh window.
+    const storedSignedInAt = readStoredSignInTime();
+    if (storedSignedInAt !== undefined) {
+      tabSignedInAtRef.current = storedSignedInAt;
+    }
     const timingState = sessionTimingStateAt(
       now,
-      signInTimeOrNow(),
+      tabSignedInAtRef.current ?? now,
       lastActivityAtRef.current ?? now,
       idleSettings,
     );
@@ -87,6 +95,7 @@ export function SessionTimingGuard({
   useEffect(() => {
     // Opening a signed-in screen is itself activity.
     lastActivityAtRef.current = Date.now();
+    tabSignedInAtRef.current = signInTimeOrNow();
     const recordActivity = () => {
       if (isWarningOpenRef.current) return;
       lastActivityAtRef.current = Date.now();

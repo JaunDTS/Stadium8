@@ -41,7 +41,8 @@ export const USER_ACTIVITY_EVENTS = [
  */
 const SIGNED_IN_AT_STORAGE_KEY = 'transaction-management.signed-in-at';
 
-function readStoredSignInTime(): number | undefined {
+/** The sign-in time shared by every tab, or `undefined` when none is stored or storage is unavailable. */
+export function readStoredSignInTime(): number | undefined {
   try {
     const storedValue = window.localStorage.getItem(SIGNED_IN_AT_STORAGE_KEY);
     const signedInAt = Number(storedValue);

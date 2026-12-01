@@ -26,15 +26,17 @@ export function ToastContainer({
   const { toasts, dismissToast } = useToast();
   const visibleToasts = toasts.slice(-maxToasts);
 
-  // No live region here: each Toast carries its own role (alert for errors, status
-  // otherwise), so a second region around it would announce toasts twice and would
-  // soften errors to polite.
+  // Always rendered, even when empty, as the polite live region: screen readers only
+  // announce what is added to a region that already exists. Ordinary toasts carry no
+  // role of their own (so nothing is announced twice); error toasts add role="alert",
+  // which is announced assertively when inserted.
   return (
     <div
       className={cn(
         'pointer-events-none fixed z-50 flex w-90 max-w-[calc(100vw-3rem)] flex-col gap-2',
         POSITION_CLASSES[position],
       )}
+      aria-live="polite"
     >
       {visibleToasts.map((toast) => (
         <Toast key={toast.id} toast={toast} onDismiss={dismissToast} />

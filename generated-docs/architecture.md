@@ -41,3 +41,6 @@
 
 ## Cross-epic debt
 - `/files`, `/file-log`, `/transactions` and `/transaction-records` are placeholder pages until the file-upload-and-file-log, transaction-approval and transaction-records-export epics build them.
+- AppFrame checks the session (userinfo) only when it mounts, and client-side navigation doesn't re-run it. A session ended elsewhere keeps showing signed-in screens until the next API call returns 401. Later epics' data calls must treat a 401 as "go to sign-in" (route it through `signOut`'s sign-in redirect), so the gap closes on the first fetch.
+- When a back-end service is down, the same-origin proxy answers 500, not a network error, so the sign-in screen shows "Sign-in is unavailable right now" rather than "We couldn't reach the sign-in service". Decide whether proxy 500/502/504 should count as unreachable.
+- The Dockerfile's `AUTH_API_BASE_URL` / `TRANSACTIONS_API_BASE_URL` build args default to localhost, so an image built without them proxies to the container itself. Pass both when building a deployable image.

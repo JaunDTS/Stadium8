@@ -5,11 +5,16 @@ import type { NextConfig } from 'next';
 // keeps the HttpOnly `session` cookie same-origin and needs no CORS.
 // Rewrites are compiled at `next build`, so these must be set when building (see the
 // Dockerfile's build args); changing them on a built server has no effect.
-const authApiBaseUrl =
-  process.env.AUTH_API_BASE_URL ?? 'http://localhost:10010';
-const transactionsApiBaseUrl =
-  process.env.TRANSACTIONS_API_BASE_URL ??
-  'http://localhost:10005/transactions-api';
+// `||`, not `??`: an empty value would make the destinations same-origin paths that
+// rewrite to themselves. A trailing slash is dropped so destinations don't get `//`.
+const withoutTrailingSlash = (url: string) => url.replace(/\/+$/, '');
+const authApiBaseUrl = withoutTrailingSlash(
+  process.env.AUTH_API_BASE_URL || 'http://localhost:10010',
+);
+const transactionsApiBaseUrl = withoutTrailingSlash(
+  process.env.TRANSACTIONS_API_BASE_URL ||
+    'http://localhost:10005/transactions-api',
+);
 
 const nextConfig: NextConfig = {
   // Emit a minimal, self-contained server bundle in `.next/standalone`

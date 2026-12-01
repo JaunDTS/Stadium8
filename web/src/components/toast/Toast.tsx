@@ -54,7 +54,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
         stripeClassName,
         toast.onClick && 'cursor-pointer',
       )}
-      role={isError ? 'alert' : 'status'}
+      role={isError ? 'alert' : undefined}
       onClick={toast.onClick ? handleToastClick : undefined}
     >
       <Icon
