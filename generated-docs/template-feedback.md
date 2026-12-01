@@ -11,3 +11,10 @@
 - Workaround applied: re-ran with `NODE_OPTIONS=--use-system-ca` inside the subshell so Node trusts the operating system's certificate store; the install then worked (and, as CLAUDE.md §1 warns, emitted `cn` / `radix-ui` imports and dependencies, which were corrected to `@/lib/utils` / `@radix-ui/react-dropdown-menu`).
 - Suggested fix: mention the `NODE_OPTIONS=--use-system-ca` fallback next to the Shadcn CLI command in CLAUDE.md §1 (it also applies to `npm install`).
 - Affected: CLAUDE.md §1 (Shadcn CLI instructions).
+
+## security-validator: a layout's sign-in redirect is missed when the path is a constant
+
+- **Where:** `.github/scripts/security-validator.js` → `fileIsSessionGate`
+- **What happened:** The `(authenticated)` layout gated on `cookies().has('session')` and then called `redirect(SCREEN_PATHS.signIn)`. The validator only recognises a redirect whose target is a string literal (`'/sign-in'`), or one of the named `require*` helpers, so it reported every page under the group as "Protected page missing session validation" (6 RBAC errors).
+- **Workaround:** Moved the check into a `requireSession()` helper, which the validator recognises by name.
+- **Suggestion:** Treat `redirect(<identifier>)` together with a `cookies()` presence check as a gate, or resolve simple constant targets.
