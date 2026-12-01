@@ -14,3 +14,8 @@
 - Tier 2: Files, File log, Transactions and Transaction records exist as placeholder pages until later epics build them.
 - Tier 2: A no-role user sees the no-access message without a Sign out button until Story 3 adds sign-out.
 - Tier 2: Role names are matched without regard to case or surrounding spaces. Roles[].Name is checked first, then RolesString.
+
+## Story 2 — Role navigation and permission denied
+
+- Tier 2: The side navigation and the screen access rules come from one table: each screen's address, its one allowed role, and each role's menu order. A File Importer opening File log is denied, because File log is the Approver's view of the files.
+- Tier 2: The app frame runs the permission check once for every screen. A blocked screen never loads and never fetches data.

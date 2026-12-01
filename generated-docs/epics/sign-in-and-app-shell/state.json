@@ -13,7 +13,9 @@
       "Verify sign-in keeps you signed in: the app assumes your browser keeps the sign-in service's secure session cookie on this local http address. If it doesn't, a correct username and password will send you straight back to the sign-in page.",
       "Check what happens for someone holding both roles: a user with both File Importer and Approver is treated as whichever role the sign-in service lists first.",
       "Check the sign-in error wording beyond the designed cases. With no connection: \"We couldn't reach the sign-in service. Check your connection and try again.\" With a server error: \"Sign-in is unavailable right now. Try again in a moment.\" When your account details fail to load: \"You're signed in, but we couldn't load your account details. Try again.\" Each is followed by the system-administrator hint.",
-      "Check that spaces typed before or after your username are ignored when signing in."
+      "Check that spaces typed before or after your username are ignored when signing in.",
+      "Check the no-access wording for an Approver who opens the Files address: it says Files needs the File Importer role, and its button reads \"Go to Transactions\".",
+      "Check that File Importers should reach their file log only through Files: a File Importer who opens the File log address sees \"You don't have access to File log\" (it needs the Approver role)."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
@@ -31,10 +33,10 @@
     },
     "2": {
       "storyId": "f149047c-8e63-4f9b-a2db-27d71068773f",
-      "status": "pending",
+      "status": "complete",
       "e2eStatus": "deferred",
-      "startedAt": null,
-      "completedAt": null
+      "startedAt": "2026-12-01T13:04:39.407Z",
+      "completedAt": "2026-12-01T13:08:20.598Z"
     },
     "3": {
       "storyId": "0642a231-a01f-424f-9b0f-dc2aea6da232",
@@ -52,5 +54,5 @@
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-01T13:00:50.833Z"
+  "lastUpdated": "2026-12-01T13:08:20.598Z"
 }

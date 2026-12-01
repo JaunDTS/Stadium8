@@ -16,11 +16,56 @@ export const SCREEN_PATHS = {
   transactionRecords: '/transaction-records',
 } as const;
 
-/** The first screen each role lands on after signing in. */
-const LANDING_PATH_BY_ROLE: Record<AppRole, string> = {
-  'File Importer': SCREEN_PATHS.files,
-  Approver: SCREEN_PATHS.transactions,
+/** The screens behind the side navigation, by the name the user sees. */
+export const SCREEN_NAMES = [
+  'Files',
+  'File log',
+  'Transactions',
+  'Transaction records',
+] as const;
+export type ScreenName = (typeof SCREEN_NAMES)[number];
+
+/** Each screen's address and the one role allowed to use it (BR2). */
+const SCREEN_ACCESS: Record<ScreenName, { path: string; role: AppRole }> = {
+  Files: { path: SCREEN_PATHS.files, role: 'File Importer' },
+  'File log': { path: SCREEN_PATHS.fileLog, role: 'Approver' },
+  Transactions: { path: SCREEN_PATHS.transactions, role: 'Approver' },
+  'Transaction records': {
+    path: SCREEN_PATHS.transactionRecords,
+    role: 'Approver',
+  },
 };
+
+/** The screens each role can use, in side-navigation order; the first is the role's landing screen (BR3). */
+const SCREENS_BY_ROLE: Record<AppRole, readonly ScreenName[]> = {
+  'File Importer': ['Files'],
+  Approver: ['Transactions', 'Transaction records', 'File log'],
+};
+
+export const screensFor = (appRole: AppRole): readonly ScreenName[] =>
+  SCREENS_BY_ROLE[appRole];
+
+export const landingScreenFor = (appRole: AppRole): ScreenName =>
+  SCREENS_BY_ROLE[appRole][0];
+
+export const pathOfScreen = (screenName: ScreenName): string =>
+  SCREEN_ACCESS[screenName].path;
+
+export const roleRequiredFor = (screenName: ScreenName): AppRole =>
+  SCREEN_ACCESS[screenName].role;
+
+export const canUseScreen = (appRole: AppRole, screenName: ScreenName) =>
+  SCREEN_ACCESS[screenName].role === appRole;
+
+/** Whether `pathname` is the screen's address or an address beneath it. */
+export const isPathOfScreen = (pathname: string, screenName: ScreenName) => {
+  const screenPath = pathOfScreen(screenName);
+  return pathname === screenPath || pathname.startsWith(`${screenPath}/`);
+};
+
+/** The screen an address belongs to, or `undefined` for an address outside the role-guarded screens. */
+export const screenAtPath = (pathname: string): ScreenName | undefined =>
+  SCREEN_NAMES.find((screenName) => isPathOfScreen(pathname, screenName));
 
 const normaliseRoleName = (roleName: string) => roleName.trim().toLowerCase();
 
@@ -49,7 +94,7 @@ export function appRoleOf(user: UserInfoRead): AppRole | undefined {
 /** Where a signed-in user goes after sign-in; `/` (the no-access message) when they hold no app role. */
 export function landingPathFor(user: UserInfoRead): string {
   const appRole = appRoleOf(user);
-  return appRole ? LANDING_PATH_BY_ROLE[appRole] : '/';
+  return appRole ? pathOfScreen(landingScreenFor(appRole)) : '/';
 }
 
 /** "FirstName LastName", or the email when both names are empty. */
