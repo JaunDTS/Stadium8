@@ -35,7 +35,18 @@ ALWAYS WRITE THIS SECTION, even when empty — use the "nothing yet" line below,
 orchestrator never has to create it and every reader can count on finding it.
 -->
 
-*Nothing yet — this fills in as you settle things while we build.*
+- **Files — upload alert: a short client heading ("Upload failed" or "{file name} was uploaded"), with the back-end's own Messages listed under it** *(file-upload-and-file-log, 2026-12-01)*
+  Answers the "Upload alert wording: client text or back-end text?" uncertainty; the prototype's longer simulated titles are not used.
+- **Files — the "MessageType: {type}" hint line is hidden from users** *(file-upload-and-file-log, 2026-12-01)*
+  Overrides the prototype, which shows it under each upload message.
+- **Files — upload uses the single active file setting, looked up from the back-end automatically (no fixed ID configured)** *(file-upload-and-file-log, 2026-12-01)*
+  Answers "Which file setting does upload use?".
+- **File details — a file that is still validating is re-checked automatically every few seconds until validation finishes** *(file-upload-and-file-log, 2026-12-01)*
+  Answers "When does the File Importer see validation results?".
+- **File details — Processing steps and Validation results both get the shared sortable headings and pager, like every other list** *(file-upload-and-file-log, 2026-12-01)*
+  Overrides the prototype's plain in-panel tables; follows the design-system standard.
+- **All screens — dates show as "YYYY-MM-DD HH:mm", falling back to the back-end's text when a date can't be read** *(file-upload-and-file-log, 2026-12-01)*
+  Answers the date half of "Date and type display formats"; transaction type display is still open.
 
 ---
 

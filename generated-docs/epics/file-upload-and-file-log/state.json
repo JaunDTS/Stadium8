@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "epic": {
+    "epicId": "468736b7-f954-4595-a69b-8c6219487c21",
+    "slug": "file-upload-and-file-log",
+    "name": "File upload and file log",
+    "createdAt": "2026-12-01T12:40:46.591Z",
+    "dependsOn": [
+      "sign-in-and-app-shell"
+    ],
+    "introducesSharedSurface": false,
+    "unverifiedAssumptions": [
+      "Verify the file statuses read and colour correctly: the app assumes the back-end uses the words 'Import successful', 'Validation failed' and 'Validating', and also uses 'Validating' to decide when to show 'Validation is in progress.'. If the back-end uses other words, every status shows as a plain grey label and a still-validating file may wrongly show 'All records passed validation.'.",
+      "Verify a duplicate upload is reported as a failure: the app assumes a failed upload (including a duplicate file) comes back as an error and a successful one doesn't. If the back-end reports a duplicate as a normal reply with a warning inside it, the duplicate could look like a successful upload and show the success confirmation.",
+      "Verify the Validation results table shows real columns and rows: the app builds the table from the back-end's column list and its failed-records text, which the API documentation only shows with unrelated sample data. If the real reply is shaped differently, the table could come up empty or with the wrong headings even though records failed."
+    ],
+    "manualTestResults": [],
+    "parkedDesignUpdate": false,
+    "designFingerprint": null,
+    "designDecisions": []
+  },
+  "phase": "READY-TO-BUILD",
+  "stories": {
+    "1": { "storyId": "ce1a9763-4b23-40e6-a50f-ac876e9ff5b9", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
+    "2": { "storyId": "0c533086-6351-494a-9df9-37822bad429b", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
+    "3": { "storyId": "a6cad61b-2de2-4304-b43d-70cf4c510b12", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
+    "4": { "storyId": "7547166f-d76f-4045-9419-bd42ac7214a9", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null }
+  },
+  "halt": null,
+  "lastUpdated": "2026-12-01T12:55:00.000Z"
+}

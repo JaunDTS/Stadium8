@@ -153,6 +153,8 @@ Each requirement is the inventory entry verbatim; the inventory ID is shown for 
 7. **Approver visibility.** Confirm the Approver must never see processing steps or validation results (R11) — the design shows Approver file names as plain text with no details panel. Hiding is in the UI; whether the back-end also refuses those calls for an Approver is not stated.
 8. **Date display format.** Display formats for dates are out of scope in the requirements; the prototype shows "YYYY-MM-DD HH:mm" for Process date, Start and End, while the API returns plain strings. Confirm whether dates are shown exactly as the back-end returns them.
 
+**Settled at the stories approval (2026-12-01)** — recorded in the design digest's Your Decisions: #1 short client heading plus the back-end's Messages, "MessageType" line hidden; #3 re-check a validating file automatically every few seconds; #4 look up the single active file setting from `GET /v1/file-settings`; #5 both in-panel tables get the shared sort and pager; #8 dates shown as "YYYY-MM-DD HH:mm", falling back to the back-end's text (project-wide).
+
 ### Data-structure mismatches
 
 9. **Validation column definitions:** the API names the fields `Name`, `HeaderText`, `Visible`, `CellAlignment`, `CellDisplay`, `Classes`; the prototype's sample uses `Name`, `Label`, `Visible`, `Alignment`. Build against the API names. The API's response examples for both validation endpoints are unrelated placeholder data ("User Name"/"Age" columns; a "Bison" row), so the real column set is only known from the prototype sample (Reference, Transaction date, Account number, Description, Amount right-aligned, Type, Currency, Is valid hidden, Invalid reason) — verify against the running back-end.
