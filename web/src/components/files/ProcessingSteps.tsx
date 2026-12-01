@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useApiData } from '@/hooks/useApiData';
+import { useRecheckWhile } from '@/hooks/useRecheckWhile';
 import { getFileProcessLogs } from '@/lib/api/endpoints';
 import { isAPIError } from '@/lib/api/error-messages';
 import { formatDateTime, parseBackendDateTime } from '@/lib/format/date-time';
@@ -60,18 +61,24 @@ const dateTimeOrNoValue = (value: string | undefined) =>
 interface ProcessingStepsProps {
   /** The file log entry's `Id`. */
   fileId: number;
+  /** The back-end is still validating the file, so its steps are re-checked every few seconds. */
+  isValidating?: boolean;
 }
 
 /**
  * A file's processing steps (Activity, Decision result, Start, End), sortable on any
  * column and paged like every other list.
  */
-export function ProcessingSteps({ fileId }: ProcessingStepsProps) {
+export function ProcessingSteps({
+  fileId,
+  isValidating = false,
+}: ProcessingStepsProps) {
   const headingId = useId();
-  const { state, reload } = useApiData(
+  const { state, reload, refresh } = useApiData(
     () => getFileProcessLogs(fileId),
     fileId,
   );
+  useRecheckWhile(isValidating, refresh, { recheckWhenDone: true });
   const steps =
     state.status === 'loaded' ? (state.data?.FileLog ?? NO_STEPS) : NO_STEPS;
   const listView = useListView({

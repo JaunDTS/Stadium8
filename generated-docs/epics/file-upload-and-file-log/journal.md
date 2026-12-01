@@ -24,3 +24,9 @@
 
 - File Importers can click a file name to open its File details beside the log: name, status, process date, records, last activity and a sortable, paged Processing steps table. A step still running shows '—' for End. Approvers still see plain file names and no panel.
 - The Files screen loads the file log in one place and shares it between the log table and the details panel; a just-uploaded file opens in File details as soon as the refreshed log includes it.
+
+## Story 4: Validation results and uploading a rectified file
+
+- While a file is still validating, the Files screen re-checks it every 5 seconds in the background — its status in the file log, its processing steps and its validation results. The current view stays on screen during each check, and one last check runs when validation finishes.
+- The shared data loader gained a quiet 'refresh' alongside its 'Try again' reload; a refresh keeps the current results on screen until the new ones arrive.
+- For a file that passed, the validation results show the design's second line, '{N} transactions were imported and sent for approval.', using the file's record count; the line is left out when the count isn't a number.

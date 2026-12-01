@@ -10,6 +10,14 @@ const FILE_STATUS_INTENTS = new Map<string, StatusIntent>([
   ['validating', 'warning'],
 ]);
 
+/** The status of a file the back-end is still validating (design sample "Validating"). */
+const VALIDATING_STATUS = 'validating';
+
+/** Whether the back-end is still validating the file, so its results can still change. */
+export function isValidatingStatus(status: string | null | undefined): boolean {
+  return status?.trim().toLowerCase() === VALIDATING_STATUS;
+}
+
 export function fileStatusIntentOf(
   status: string | null | undefined,
 ): StatusIntent {

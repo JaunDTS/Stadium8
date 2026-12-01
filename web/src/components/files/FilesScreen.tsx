@@ -10,7 +10,9 @@ import {
 import { FileLog } from '@/components/files/FileLog';
 import { UploadCard } from '@/components/files/UploadCard';
 import { useFileLogs } from '@/components/files/useFileLogs';
+import { useRecheckWhile } from '@/hooks/useRecheckWhile';
 import { appRoleOf } from '@/lib/auth/signed-in-user';
+import { isValidatingStatus } from '@/lib/files/file-status';
 import type { FileLog as FileLogEntry } from '@/types/api-generated';
 
 const SCREEN_COPY = {
@@ -50,6 +52,13 @@ export function FilesScreen() {
     isFileImporter &&
     fileLogs.state.status === 'loaded' &&
     fileLogs.files.length > 0;
+
+  // While the open file is still validating, re-check its status so File details
+  // picks up the outcome by itself; stops once it finishes, closes or changes.
+  useRecheckWhile(
+    showsDetailsColumn && isValidatingStatus(selectedFile?.CurrentStatus),
+    fileLogs.refresh,
+  );
 
   const openFilePicker = () => fileInputRef.current?.click();
 
@@ -97,6 +106,7 @@ export function FilesScreen() {
                 key={selectedFile.Id}
                 file={selectedFile}
                 onClose={closeDetails}
+                onUploadRectifiedFile={openFilePicker}
               />
             ) : (
               <FileDetailsPlaceholder takeFocus={detailsWereClosed} />

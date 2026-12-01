@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from 'react';
 import { FileSearch, X } from 'lucide-react';
 
 import { ProcessingSteps } from '@/components/files/ProcessingSteps';
+import { ValidationResults } from '@/components/files/ValidationResults';
 import { StatusBadge } from '@/components/status/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -12,7 +13,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { fileStatusIntentOf } from '@/lib/files/file-status';
+import {
+  fileStatusIntentOf,
+  isValidatingStatus,
+} from '@/lib/files/file-status';
 import { formatDateTime } from '@/lib/format/date-time';
 import type { FileLog as FileLogEntry } from '@/types/api-generated';
 
@@ -25,14 +29,23 @@ interface FileDetailsPanelProps {
   /** The selected file log entry, which has an `Id`. */
   file: FileLogEntry & { Id: number };
   onClose: () => void;
+  /** Opens the upload card's file picker for a rectified file. */
+  onUploadRectifiedFile: () => void;
 }
 
 /**
  * The File Importer's File details for the selected file: its name, status, process
- * date, records and last activity, and its processing steps.
+ * date, records and last activity, its processing steps and its validation results.
+ * While the file is still validating, its steps and results are re-checked every few
+ * seconds.
  */
-export function FileDetailsPanel({ file, onClose }: FileDetailsPanelProps) {
+export function FileDetailsPanel({
+  file,
+  onClose,
+  onUploadRectifiedFile,
+}: FileDetailsPanelProps) {
   const eyebrowId = useId();
+  const isValidating = isValidatingStatus(file.CurrentStatus);
   const fileName = textOrNoValue(file.CurrentFileName);
   const details = [
     {
@@ -94,7 +107,14 @@ export function FileDetailsPanel({ file, onClose }: FileDetailsPanelProps) {
           ))}
         </dl>
 
-        <ProcessingSteps fileId={file.Id} />
+        <ProcessingSteps fileId={file.Id} isValidating={isValidating} />
+
+        <ValidationResults
+          fileId={file.Id}
+          isValidating={isValidating}
+          recordCount={file.RecordCount}
+          onUploadRectifiedFile={onUploadRectifiedFile}
+        />
       </CardContent>
     </Card>
   );

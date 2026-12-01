@@ -21,7 +21,10 @@
       "The success confirmation reads '{file name} was uploaded', the same as the alert heading, without a transaction count. Is that wording right?",
       "An upload shows the green 'was uploaded' message whenever the back-end answers OK, even if its reply type says 'Warning'. If a file with some failing records comes back OK, check a green message is what you expect.",
       "Processing steps are listed in the order they started, earliest first. Check that matches a real file's steps.",
-      "A file with no processing steps yet shows 'No processing steps recorded yet.' (the design gives no wording). Check that reads right."
+      "A file with no processing steps yet shows 'No processing steps recorded yet.' (the design gives no wording). Check that reads right.",
+      "Any file that isn't 'Validating' and has no failed records shows 'All records passed validation.', including one that failed for another reason such as a duplicate. Check that message is right for every such status.",
+      "After clicking 'Upload rectified file' and choosing a file, you still press 'Upload' in the upload card at the top of the screen. Is that two-step flow acceptable, rather than uploading straight away?",
+      "The failure reason shows bold in red only for the column the back-end names 'InvalidReason'. Check the real column list uses that name."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
@@ -33,7 +36,7 @@
     "1": { "storyId": "ce1a9763-4b23-40e6-a50f-ac876e9ff5b9", "status": "complete", "e2eStatus": "deferred", "startedAt": "2026-12-01T15:01:24.000Z", "completedAt": "2026-12-01T15:10:07.000Z" },
     "2": { "storyId": "0c533086-6351-494a-9df9-37822bad429b", "status": "complete", "e2eStatus": "deferred", "startedAt": "2026-12-01T15:11:00.000Z", "completedAt": "2026-12-01T15:17:09.000Z" },
     "3": { "storyId": "a6cad61b-2de2-4304-b43d-70cf4c510b12", "status": "complete", "e2eStatus": "deferred", "startedAt": "2026-12-01T15:18:00.000Z", "completedAt": "2026-12-01T15:24:29.000Z" },
-    "4": { "storyId": "7547166f-d76f-4045-9419-bd42ac7214a9", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null }
+    "4": { "storyId": "7547166f-d76f-4045-9419-bd42ac7214a9", "status": "complete", "e2eStatus": "deferred", "startedAt": "2026-12-01T15:25:30.000Z", "completedAt": "2026-12-01T15:30:52.000Z" }
   },
   "halt": null,
   "lastUpdated": "2026-12-01T12:55:00.000Z"
