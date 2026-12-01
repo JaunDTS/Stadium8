@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 // Real back-end origins: server-side only (never NEXT_PUBLIC_*), so they stay out of the
 // browser bundle. The browser calls same-origin paths and these rewrites proxy them, which
 // keeps the HttpOnly `session` cookie same-origin and needs no CORS.
+// Rewrites are compiled at `next build`, so these must be set when building (see the
+// Dockerfile's build args); changing them on a built server has no effect.
 const authApiBaseUrl =
   process.env.AUTH_API_BASE_URL ?? 'http://localhost:10010';
 const transactionsApiBaseUrl =

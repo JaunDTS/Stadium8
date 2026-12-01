@@ -27,7 +27,8 @@ const STILL_SIGNED_IN_MESSAGE = 'You are still signed in.';
  */
 export function SessionTimingGuard() {
   const { showToast } = useToast();
-  const { signOut, isSigningOut, signOutFailed } = useSignOut();
+  const { signOut, isSigningOut, signOutFailed, dismissSignOutFailure } =
+    useSignOut();
   const [isWarningOpen, setIsWarningOpen] = useState(false);
   const [signOutReason, setSignOutReason] = useState<SignOutReason>('user');
   const isWarningOpenRef = useRef(false);
@@ -104,6 +105,9 @@ export function SessionTimingGuard() {
   const staySignedIn = () => {
     lastActivityAtRef.current = Date.now();
     showWarning(false);
+    // A sign-out that failed while the warning was open no longer applies: the user
+    // chose to stay, so don't leave a "couldn't sign you out" error offering to retry it.
+    dismissSignOutFailure();
     showToast({ variant: 'success', title: STILL_SIGNED_IN_MESSAGE });
   };
 

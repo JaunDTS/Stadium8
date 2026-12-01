@@ -398,7 +398,11 @@ function sanitizeBodyForLogging(body: BodyInit | null): unknown {
 
     // Remove or mask sensitive fields
     Object.keys(sanitized).forEach((key) => {
-      if (sensitiveFields.some((field) => key.toLowerCase().includes(field))) {
+      if (
+        sensitiveFields.some((field) =>
+          key.toLowerCase().includes(field.toLowerCase()),
+        )
+      ) {
         sanitized[key] = '***REDACTED***';
       }
     });

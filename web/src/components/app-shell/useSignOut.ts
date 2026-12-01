@@ -28,5 +28,15 @@ export function useSignOut() {
     }
   }, []);
 
-  return { signOut: startSignOut, isSigningOut, signOutFailed };
+  /** Hides the sign-out error once the user has chosen to stay in the app instead. */
+  const dismissSignOutFailure = useCallback(() => {
+    setSignOutFailed(false);
+  }, []);
+
+  return {
+    signOut: startSignOut,
+    isSigningOut,
+    signOutFailed,
+    dismissSignOutFailure,
+  };
 }

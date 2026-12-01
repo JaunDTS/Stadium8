@@ -27,8 +27,17 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # only at `docker run` is too late, the bundle is already built without it.
 # Uncomment and add one ARG + ENV pair per NEXT_PUBLIC_ variable your project
 # uses, then pass each with `docker build --build-arg NEXT_PUBLIC_...=...`.
-# ARG NEXT_PUBLIC_API_BASE_URL
-# ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
+# ARG NEXT_PUBLIC_EXAMPLE
+# ENV NEXT_PUBLIC_EXAMPLE=$NEXT_PUBLIC_EXAMPLE
+
+# Back-end origins for the same-origin rewrites in next.config.ts. Rewrites are
+# compiled into the build's routes manifest, so these must be set at build time
+# too; setting them only at `docker run` has no effect. Pass each with
+# `docker build --build-arg AUTH_API_BASE_URL=... --build-arg TRANSACTIONS_API_BASE_URL=...`.
+ARG AUTH_API_BASE_URL=http://localhost:10010
+ARG TRANSACTIONS_API_BASE_URL=http://localhost:10005/transactions-api
+ENV AUTH_API_BASE_URL=$AUTH_API_BASE_URL
+ENV TRANSACTIONS_API_BASE_URL=$TRANSACTIONS_API_BASE_URL
 
 RUN npm run build
 
