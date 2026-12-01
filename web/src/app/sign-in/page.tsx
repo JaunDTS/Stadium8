@@ -1,8 +1,9 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { Suspense, useId, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { SignOutNotice } from '@/components/app-shell/SignOutNotice';
 import { TopBar } from '@/components/app-shell/TopBar';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -64,6 +65,11 @@ export default function SignInPage() {
           </CardHeader>
           <CardContent>
             <form noValidate onSubmit={handleSubmit} className="space-y-4">
+              {!failure && (
+                <Suspense fallback={null}>
+                  <SignOutNotice />
+                </Suspense>
+              )}
               {failure && (
                 <Alert variant="destructive" id={failureId}>
                   <AlertDescription>

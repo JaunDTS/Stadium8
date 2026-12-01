@@ -19,3 +19,9 @@
 
 - Tier 2: The side navigation and the screen access rules come from one table: each screen's address, its one allowed role, and each role's menu order. A File Importer opening File log is denied, because File log is the Approver's view of the files.
 - Tier 2: The app frame runs the permission check once for every screen. A blocked screen never loads and never fetches data.
+
+## Story 3 — Sign out
+
+- Tier 2: Sign out sits in a menu under the user's initials in the top bar. It ends the session with the sign-in service, waits for the answer, then reloads on the sign-in page with "You have been signed out."
+- Tier 2: The no-access message for users with neither role has its own Sign out button, using the same routine.
+- Tier 2: If the sign-in service doesn't confirm sign-out, the user stays in the app with an inline error and a Try again button.

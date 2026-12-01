@@ -69,6 +69,18 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
     };
   }, [checkAttempt]);
 
+  // A page restored from the browser's back/forward cache would show the signed-in
+  // frame without asking the server again; reload it so the session is re-checked.
+  useEffect(() => {
+    const reloadWhenRestoredFromCache = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener('pageshow', reloadWhenRestoredFromCache);
+    return () => {
+      window.removeEventListener('pageshow', reloadWhenRestoredFromCache);
+    };
+  }, []);
+
   const retrySessionCheck = () => {
     setSessionCheck({ status: 'checking' });
     setCheckAttempt((attempt) => attempt + 1);
