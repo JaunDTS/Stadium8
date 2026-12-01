@@ -19,7 +19,7 @@
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "READY-TO-BUILD",
+  "phase": "BUILD",
   "stories": {
     "1": { "storyId": "ce1a9763-4b23-40e6-a50f-ac876e9ff5b9", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
     "2": { "storyId": "0c533086-6351-494a-9df9-37822bad429b", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },

@@ -45,6 +45,7 @@ Adds the File Importer-only upload card: 'Choose file' ghost button over a hidde
 
 ## Reuse notes
 
-- web/src/lib/api/client.ts: post() JSON-stringifies the body and forces application/json. Extend the shared client with a binary-body option (raw File / Blob, application/octet-stream) rather than calling fetch() directly. Its error path already reads DefaultResponse.Messages — reuse it.
-- DefaultResponse is already typed in web/src/types/api.ts. Put the new endpoint functions beside the others under web/src/lib/api/.
-- A template toast system exists (web/src/contexts/ToastContext.tsx, web/src/components/toast/*, web/src/types/toast.ts) and the sign-in epic may already use it. Restyle and extend it to the design (bottom-right, tokens, 'Dismiss message', 6 s default) rather than building a second one.
+- `uploadFile` in web/src/lib/api/endpoints.ts already sends the raw file as application/octet-stream through `apiClient`, and `getFileSettings`-style access to /v1/file-settings exists there too; use them rather than extending the client or adding functions. The client's error path already reads DefaultResponse.Messages — reuse it for the failure message.
+- The toast system is already built to the design by the sign-in epic (`useToast` from web/src/contexts/ToastContext.tsx: bottom-right, 'Dismiss message', 6 s auto-dismiss). Use it as-is; don't restyle or build a second one.
+- The inline error alert is `Alert variant="destructive"` in web/src/components/ui/alert.tsx; add success / warning / info variants there for the upload alert rather than a separate component.
+- A 401 from the upload or settings call means the session ended: send the user to sign-in through `signOut`'s sign-in redirect (see the architecture registry's cross-epic debt).

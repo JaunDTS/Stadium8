@@ -43,7 +43,9 @@ Replaces the Files and File log placeholders from the sign-in-and-app-shell epic
 
 ## Reuse notes
 
-- Use the /files and /file-log pages and role guards from the sign-in-and-app-shell epic; replace their placeholder content rather than adding routes.
-- Get the signed-in user and role from that epic's session / role helper; don't call userinfo again or add a second role check.
-- Only button, card, input and label Shadcn primitives exist; add table, select, badge, alert and tooltip with the Shadcn CLI, one at a time. Build the pager, sortable header cell and status badge under web/src/components/ for later epics to reuse.
-- Colours come from globals.css tokens only.
+- Replace the placeholder content of web/src/app/(authenticated)/files/page.tsx and file-log/page.tsx; don't add routes. Role guarding is central (`AppFrame` swaps in `PermissionDenied`), so the screens don't guard themselves.
+- Get the signed-in user and role from `useSignedInUser` + `appRoleOf`; don't call userinfo again.
+- `getFileLogs` / `getFileProcessLogs` and the other file endpoints already exist in web/src/lib/api/endpoints.ts.
+- A 401 from any data call means the session ended: send the user to sign-in through `signOut`'s sign-in redirect (architecture registry, cross-epic debt). Build this once as a shared helper the later epics reuse.
+- Existing Shadcn primitives: alert, alert-dialog, button, card, dropdown-menu, input, label. Add table, select, badge and tooltip with the Shadcn CLI, one at a time. Build the pager, sortable header cell and status badge under web/src/components/ for later epics to reuse.
+- Icons are lucide-react. Colours come from globals.css tokens only.
