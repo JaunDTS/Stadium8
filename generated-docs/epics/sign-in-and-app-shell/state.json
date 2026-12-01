@@ -10,7 +10,10 @@
     "unverifiedAssumptions": [
       "Verify your menu matches your role: the app assumes the sign-in service names the two roles exactly 'File Importer' and 'Approver' (its only documented example is 'Viewer'). If it uses other names, you'll see the wrong menu or a no-access message straight after signing in.",
       "Verify the top bar shows your own name: the app assumes the sign-in service returns your first and last name. If it returns them empty or under a different field, the top bar shows your email instead of your name, and the initials may be wrong — and the same name is what later screens record as the person who approved or rejected a transaction.",
-      "Verify sign-in keeps you signed in: the app assumes your browser keeps the sign-in service's secure session cookie on this local http address. If it doesn't, a correct username and password will send you straight back to the sign-in page."
+      "Verify sign-in keeps you signed in: the app assumes your browser keeps the sign-in service's secure session cookie on this local http address. If it doesn't, a correct username and password will send you straight back to the sign-in page.",
+      "Check what happens for someone holding both roles: a user with both File Importer and Approver is treated as whichever role the sign-in service lists first.",
+      "Check the sign-in error wording beyond the designed cases. With no connection: \"We couldn't reach the sign-in service. Check your connection and try again.\" With a server error: \"Sign-in is unavailable right now. Try again in a moment.\" When your account details fail to load: \"You're signed in, but we couldn't load your account details. Try again.\" Each is followed by the system-administrator hint.",
+      "Check that spaces typed before or after your username are ignored when signing in."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
@@ -19,11 +22,35 @@
   },
   "phase": "BUILD",
   "stories": {
-    "1": { "storyId": "804cbd33-1562-427a-b201-7870817fa6fc", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
-    "2": { "storyId": "f149047c-8e63-4f9b-a2db-27d71068773f", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
-    "3": { "storyId": "0642a231-a01f-424f-9b0f-dc2aea6da232", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
-    "4": { "storyId": "74ea58ad-c5ea-495f-9f72-f26b032c10dc", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null }
+    "1": {
+      "storyId": "804cbd33-1562-427a-b201-7870817fa6fc",
+      "status": "complete",
+      "e2eStatus": "deferred",
+      "startedAt": "2026-12-01T12:48:47.137Z",
+      "completedAt": "2026-12-01T13:00:50.833Z"
+    },
+    "2": {
+      "storyId": "f149047c-8e63-4f9b-a2db-27d71068773f",
+      "status": "pending",
+      "e2eStatus": "deferred",
+      "startedAt": null,
+      "completedAt": null
+    },
+    "3": {
+      "storyId": "0642a231-a01f-424f-9b0f-dc2aea6da232",
+      "status": "pending",
+      "e2eStatus": "deferred",
+      "startedAt": null,
+      "completedAt": null
+    },
+    "4": {
+      "storyId": "74ea58ad-c5ea-495f-9f72-f26b032c10dc",
+      "status": "pending",
+      "e2eStatus": "deferred",
+      "startedAt": null,
+      "completedAt": null
+    }
   },
   "halt": null,
-  "lastUpdated": "2026-12-01T12:15:20.880Z"
+  "lastUpdated": "2026-12-01T13:00:50.833Z"
 }

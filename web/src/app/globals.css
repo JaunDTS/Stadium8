@@ -1,14 +1,16 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Light theme only. The class-based variant keeps Shadcn's `dark:` utilities inert
+   (nothing ever sets `.dark`), so an OS dark preference cannot restyle the app. */
 @custom-variant dark (&:is(.dark *));
 
 /* Shadcn UI Theme Configuration */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -17,20 +19,24 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-tint: var(--destructive-tint);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
@@ -38,79 +44,109 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-avatar: var(--brand-avatar);
+  --color-brand-avatar-foreground: var(--brand-avatar-foreground);
+  --color-link: var(--link);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
 }
 
+/* Type scale from the design system (digest §Palette & Typography). */
+@theme {
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.625rem;
+  --text-4xl: 2rem;
+}
+
+/*
+| Primary brand color | `#629BBA` (light and dark) — on-primary text `#12171A` |
+| Accent / secondary | Accent `#305264` (dark `#496B7E`); Secondary `#4B585F` (dark `#333F46`) — on-accent / on-secondary text `#F5F9FB` |
+| Background (light) | `#FFFFFF` |
+| Background (dark, if applicable) | `#0A1014` |
+| Surface | `#F0F4F7` (dark `#141C20`) |
+| Text / Text muted | `#212529` / `#4F575B` (dark `#E9EFF3` / `#99A0A4`) |
+| Status colours | Success `#15803D`; Warning `#B45309`; Error `#B91C1C` (dark `#C42A26`); Info `#0369A1` (dark `#0A6CA4`) — on-status text `#F5F9FB` |
+| Brand (identity only) | `#629BBA` — header / logo strip / brand mark / empty state only; never a button, link, badge, focus ring or text |
+| Font family (headings) | Inter, sans-serif — weight 600 (the design system calls Inter an interim font fallback, not the brand's own face) |
+| Font family (body) | Inter, sans-serif — weight 400 |
+| Theme | `[INFERRED]` light only — the prototype is light only (`color-scheme: light`); the design system also defines a dark token set, but dark mode is not confirmed in scope |
+| Source | design digest palette (`documentation/design-system.html` token source; the prototype's light tokens match it exactly) |
+*/
+/* Light only: the dark values above are not applied (no `.dark` block) until dark mode is in scope.
+   Contrast ratios are WCAG 2.1, truncated (never rounded). */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  color-scheme: light;
+  --radius: 0.5rem;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #ffffff;
+  --foreground: #212529; /* 15.42:1 on background, 13.94:1 on surface */
+  --card: #f0f4f7; /* Surface */
+  --card-foreground: #212529; /* 13.94:1 */
+  --popover: #ffffff;
+  --popover-foreground: #212529; /* 15.42:1 */
+
+  /* Primary fill with on-primary text. Hover (primary/90) lightens the fill, which only raises the ratio. */
+  --primary: #629bba;
+  --primary-foreground: #12171a; /* 6.09:1 */
+
+  --secondary: #4b585f;
+  --secondary-foreground: #f5f9fb; /* 6.93:1 */
+  --secondary-hover: #3e4a50; /* steps darker, not lighter: 8.62:1 with on-secondary text */
+
+  --muted: #f0f4f7; /* Surface */
+  --muted-foreground: #4f575b; /* Text muted: 7.37:1 on background, 6.67:1 on surface */
+
+  /* Shadcn's `accent` is the subtle hover wash (prototype: 4% black). The brand Accent is `--link`. */
+  --accent: #e3e9ed;
+  --accent-foreground: #212529; /* 12.59:1 */
+
+  --destructive: #b91c1c; /* Error */
+  --destructive-foreground: #f5f9fb; /* 6.10:1; hover (destructive/90) 5.26:1 */
+  --destructive-tint: #ece3e6; /* 8% Error over surface; text 12.26:1, Error icon 5.14:1 */
+  --success: #15803d;
+  --success-foreground: #f5f9fb; /* 4.73:1 */
+  --warning: #b45309;
+  --warning-foreground: #f5f9fb; /* 4.73:1 */
+  --info: #0369a1;
+  --info-foreground: #f5f9fb; /* 5.60:1 */
+
+  --border: #ced6dc; /* decorative dividers only */
+  --input: #7c8488; /* field boundary: 3.44:1 on surface, 3.81:1 on background */
+  /* Focus ring uses the brand Accent: primary measures 2.74:1 on surface (fails 3:1); Accent is 7.54:1 on surface, 8.34:1 on background. */
+  --ring: #305264;
+
+  /* Brand: identity surfaces only (top bar, brand mark, empty states). */
+  --brand: #629bba;
+  --brand-foreground: #12171a; /* 6.09:1 */
+  --brand-avatar: #12171a; /* initials circle on the brand bar: 6.09:1 against the bar */
+  --brand-avatar-foreground: #f5f9fb; /* 17.46:1 */
+  /* Accent: links, active sort arrow, count pill. */
+  --link: #305264; /* 8.34:1 on background, 7.54:1 on surface */
+
+  --sidebar: #f0f4f7;
+  --sidebar-foreground: #212529; /* 13.94:1 */
+  --sidebar-primary: #629bba;
+  --sidebar-primary-foreground: #12171a; /* 6.09:1 */
+  --sidebar-accent: #e3e9ed;
+  --sidebar-accent-foreground: #212529; /* 12.59:1 */
+  --sidebar-border: #ced6dc;
+  --sidebar-ring: #305264;
+
+  --elevation-sm: 0 1px 2px 0 rgba(33, 37, 41, 0.05);
+  --elevation-md: 0 4px 6px -1px rgba(33, 37, 41, 0.08);
+  --elevation-lg: 0 10px 15px -3px rgba(33, 37, 41, 0.1);
 }
 
 @layer base {
@@ -118,7 +154,13 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans text-sm leading-[1.45];
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-semibold;
   }
 }
 

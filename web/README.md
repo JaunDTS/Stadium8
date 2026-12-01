@@ -14,8 +14,12 @@ Next.js 16 frontend application with TypeScript, React 19, Tailwind CSS 4 and Sh
    Create a `.env.local` file:
 
    ```env
-   NEXT_PUBLIC_API_BASE_URL=http://localhost:8042
+   AUTH_API_BASE_URL=http://localhost:10010
+   TRANSACTIONS_API_BASE_URL=http://localhost:10005/transactions-api
    ```
+
+   These are server-side only: `next.config.ts` rewrites the browser's same-origin
+   `/v1/auth/*` and `/transactions-api/*` calls to them.
 
 3. **Run development server**
    ```bash

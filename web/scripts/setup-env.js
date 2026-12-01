@@ -32,7 +32,7 @@ function setupEnvironment() {
       envCreated = true;
       log('✅ Created .env.local from .env.example');
     } else {
-      const basicEnv = `NEXT_PUBLIC_API_BASE_URL=http://localhost:8042\n`;
+      const basicEnv = `AUTH_API_BASE_URL=http://localhost:10010\nTRANSACTIONS_API_BASE_URL=http://localhost:10005/transactions-api\n`;
       fs.writeFileSync(ENV_LOCAL_PATH, basicEnv);
       envCreated = true;
       log('✅ Created .env.local');

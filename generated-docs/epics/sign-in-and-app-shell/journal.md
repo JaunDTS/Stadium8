@@ -1,0 +1,16 @@
+# Journal — Sign-in and app frame
+
+## Test generation (batched, all stories)
+
+- Tier 2: The session check splits between server and browser. The server checks only that the cookie is present, and userinfo/logout run in the browser via the same-origin rewrite. All four stories' specs depend on it. Recorded in brief note 16.
+- Tier 2: The screen addresses, the "Main" nav label and the Approver's "Go to Transactions" denied action were assumed by the Story 2 tests. Recorded in brief note 17.
+- Tier 2: The failed-sign-out wording ("We couldn't sign you out" + Try again) was assumed by the Story 3 tests. Recorded in brief note 18.
+
+## Story 1 — Sign in and land in the app frame
+
+- Tier 2: The keyboard focus ring uses the brand's dark-teal Accent instead of the primary blue. The blue measured 2.74:1 against the card surface, below WCAG AA's 3:1 for focus indicators.
+- Tier 2: The back-end addresses are now the server-only settings AUTH_API_BASE_URL and TRANSACTIONS_API_BASE_URL, read by the same-origin rewrites. project.md §Data Source still lists NEXT_PUBLIC_API_BASE_URL / NEXT_PUBLIC_AUTH_API_BASE_URL, and that row needs updating on main.
+- Tier 2: While the sign-in check runs, the frame shows "Checking your sign-in…". A failure other than "not signed in" shows an inline error with Try again.
+- Tier 2: Files, File log, Transactions and Transaction records exist as placeholder pages until later epics build them.
+- Tier 2: A no-role user sees the no-access message without a Sign out button until Story 3 adds sign-out.
+- Tier 2: Role names are matched without regard to case or surrounding spaces. Roles[].Name is checked first, then RolesString.
