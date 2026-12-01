@@ -28,7 +28,7 @@
  *
  * Only `@/lib/api/client` is mocked; navigation hooks are stubbed for jsdom.
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import type { ReactElement } from 'react';
@@ -190,6 +190,14 @@ function currentUploadAlert(): HTMLElement {
   return uploadAlert as HTMLElement;
 }
 
+/** The file names down the file log, top row first. */
+function fileNamesInOrder(fileLogTable: HTMLElement): (string | undefined)[] {
+  return within(fileLogTable)
+    .getAllByRole('row')
+    .filter((row) => within(row).queryAllByRole('cell').length > 0)
+    .map((row) => within(row).getAllByRole('cell')[0].textContent?.trim());
+}
+
 async function findUploadAlert(): Promise<HTMLElement> {
   await screen.findByRole('button', { name: 'Dismiss upload message' });
   return currentUploadAlert();
@@ -198,6 +206,7 @@ async function findUploadAlert(): Promise<HTMLElement> {
 describe('Epic file-upload-and-file-log, Story 2: Upload a transactions file', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
     backend = {
       fileLogEntries: createMixedFileLogEntries(),
       upload: uploadSucceeds,
@@ -348,6 +357,50 @@ describe('Epic file-upload-and-file-log, Story 2: Upload a transactions file', (
     expect(
       screen.queryByRole('button', { name: 'Dismiss message' }),
     ).not.toBeInTheDocument();
+  });
+
+  // AC-4
+  it('puts the new file at the top of the file log after an upload, even when the log was sorted on another column', async () => {
+    const user = userEvent.setup();
+    renderScreen(<FilesPage />, FILE_IMPORTER_ROLE_NAME);
+
+    const fileLogTable = await screen.findByRole('table', { name: 'File log' });
+    await user.click(
+      within(fileLogTable).getByRole('button', { name: 'Records' }),
+    );
+    expect(
+      within(fileLogTable).getByRole('columnheader', { name: 'Records' }),
+    ).toHaveAttribute('aria-sort', 'ascending');
+    expect(fileNamesInOrder(fileLogTable)).toEqual([
+      'transactions_2026-04-17.txt',
+      'transactions_2026-04-19.csv',
+      'transactions_2026-04-15.csv',
+      'transactions_2026-04-18.csv',
+      'transactions_2026-04-20.csv',
+      'transactions_2026-04-16.csv',
+    ]);
+
+    await user.upload(
+      screen.getByLabelText('Choose file'),
+      transactionsFile(NEW_FILE_NAME),
+    );
+    await user.click(screen.getByRole('button', { name: 'Upload' }));
+
+    await waitFor(() => {
+      expect(
+        fileNamesInOrder(screen.getByRole('table', { name: 'File log' })),
+      ).toEqual([
+        NEW_FILE_NAME,
+        ...createMixedFileLogEntries().map((file) => file.CurrentFileName),
+      ]);
+    });
+    const reloadedTable = screen.getByRole('table', { name: 'File log' });
+    expect(
+      within(reloadedTable).getByRole('columnheader', { name: 'Process date' }),
+    ).toHaveAttribute('aria-sort', 'descending');
+    expect(
+      within(reloadedTable).getByRole('columnheader', { name: 'Records' }),
+    ).toHaveAttribute('aria-sort', 'none');
   });
 
   // AC-6

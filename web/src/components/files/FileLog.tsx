@@ -70,7 +70,7 @@ interface FileLogProps {
   state: ApiDataState<FileLogList>;
   /** "Try again" after a failed load. */
   onRetry: () => void;
-  /** Changing it returns the log to page 1 (e.g. after an upload). */
+  /** Changing it returns the log to its default sort on page 1 (e.g. after an upload). */
   reloadKey?: number;
   /** The file whose row is highlighted and marked selected. */
   selectedFileId?: number;
@@ -106,7 +106,8 @@ export function FileLog({
   const [listedReloadKey, setListedReloadKey] = useState(reloadKey);
   if (listedReloadKey !== reloadKey) {
     setListedReloadKey(reloadKey);
-    listView.goToPage(1);
+    // A new upload has the newest process date, so the default sort puts it on top.
+    listView.resetSort();
   }
 
   return (

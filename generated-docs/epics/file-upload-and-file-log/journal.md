@@ -30,3 +30,8 @@
 - While a file is still validating, the Files screen re-checks it every 5 seconds in the background — its status in the file log, its processing steps and its validation results. The current view stays on screen during each check, and one last check runs when validation finishes.
 - The shared data loader gained a quiet 'refresh' alongside its 'Try again' reload; a refresh keeps the current results on screen until the new ones arrive.
 - For a file that passed, the validation results show the design's second line, '{N} transactions were imported and sent for approval.', using the file's record count; the line is left out when the count isn't a number.
+
+## Epic-end code review
+
+- Fixed by the review: a failed or slow background re-check no longer hides File details or stops re-checking; a 200 reply whose MessageType is 'Error' (e.g. a duplicate) shows as a failed upload; cancelling the file picker keeps the already-chosen file.
+- Fixed in the follow-up: after a successful upload the file log returns to its default order (newest process date first) and page 1, so the new file is at the top; a finished file that wasn't imported successfully but lists no failed records says 'No failed records were reported for this file.' instead of claiming every record passed; keyboard users can Tab to a truncated file name in File details to see it in full.

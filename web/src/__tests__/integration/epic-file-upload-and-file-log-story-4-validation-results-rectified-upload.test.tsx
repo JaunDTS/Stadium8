@@ -87,6 +87,7 @@ const mockApiClient = apiClient as ReturnType<typeof vi.fn>;
 const FAILED_FILE_NAME = 'transactions_2026-04-18.csv'; // Id 4, "Validation failed"
 const FAILED_FILE_ID = 4;
 const PASSED_FILE_NAME = 'transactions_2026-04-19.csv'; // Id 5, "Import successful"
+const FAILED_FILE_WITHOUT_RECORDS_NAME = 'transactions_2026-04-17.txt'; // Id 3, "Validation failed", none listed
 const VALIDATING_FILE_NAME = 'transactions_2026-04-20.csv'; // Id 6, "Validating"
 const VALIDATING_FILE_ID = 6;
 
@@ -311,7 +312,31 @@ describe('Epic file-upload-and-file-log, Story 4: Validation results and uploadi
       await screen.findByText('All records passed validation.'),
     ).toBeInTheDocument();
     expect(
+      screen.getByText('12 transactions were imported and sent for approval.'),
+    ).toBeInTheDocument();
+    expect(
       screen.queryByText('Validation is in progress.'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('table', { name: 'Validation results' }),
+    ).not.toBeInTheDocument();
+  });
+
+  // AC-3
+  it('says no failed records were reported, not that every record passed, for a failed file with no failed records listed', async () => {
+    const user = userEvent.setup();
+    renderFilesScreen();
+
+    await openFileDetails(user, FAILED_FILE_WITHOUT_RECORDS_NAME);
+
+    expect(
+      await screen.findByText('No failed records were reported for this file.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('All records passed validation.'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/imported and sent for approval/),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('table', { name: 'Validation results' }),

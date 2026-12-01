@@ -23,6 +23,7 @@ import {
   getValidationErrors,
 } from '@/lib/api/endpoints';
 import { isAPIError } from '@/lib/api/error-messages';
+import { fileStatusIntentOf } from '@/lib/files/file-status';
 import {
   displayTextOf,
   EMPTY_VALUE_TEXT,
@@ -84,6 +85,8 @@ interface ValidationResultsProps {
   fileId: number;
   /** The back-end is still validating the file, so its results are re-checked every few seconds. */
   isValidating: boolean;
+  /** The file's `CurrentStatus`; only a successful import says every record passed. */
+  fileStatus: string | undefined;
   /** The file's `RecordCount`, for the all-passed message. */
   recordCount: string | undefined;
   /** Opens the upload card's file picker for the rectified file (a new upload, BR4). */
@@ -92,16 +95,18 @@ interface ValidationResultsProps {
 
 /**
  * The selected file's failed records with the reason each failed, in the columns the
- * back-end defines; or, with none failed, whether validation is still running or every
- * record passed.
+ * back-end defines; or, with none failed, whether validation is still running, every
+ * record passed (a successful import) or simply no failed records were reported.
  */
 export function ValidationResults({
   fileId,
   isValidating,
+  fileStatus,
   recordCount,
   onUploadRectifiedFile,
 }: ValidationResultsProps) {
   const headingId = useId();
+  const isImportSuccessful = fileStatusIntentOf(fileStatus) === 'success';
   const { state, reload, refresh } = useApiData(
     () => loadValidationResults(fileId),
     fileId,
@@ -122,6 +127,16 @@ export function ValidationResults({
           <AlertDescription>
             Validation results appear here once the back-end finishes.
           </AlertDescription>
+        </Alert>
+      );
+    }
+    if (!isImportSuccessful) {
+      return (
+        <Alert variant="info" role="status">
+          <Info aria-hidden="true" />
+          <AlertTitle className="line-clamp-none font-semibold">
+            No failed records were reported for this file.
+          </AlertTitle>
         </Alert>
       );
     }

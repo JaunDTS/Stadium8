@@ -74,12 +74,20 @@ export function FileDetailsPanel({
             File details
           </p>
           <div className="flex min-w-0 items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <h2 className="min-w-0 truncate text-xl">{fileName}</h2>
-              </TooltipTrigger>
-              <TooltipContent>{fileName}</TooltipContent>
-            </Tooltip>
+            {/* The name is focusable so keyboard users can open the tooltip of a truncated name. */}
+            <h2 className="min-w-0 text-xl">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    tabIndex={0}
+                    className="block truncate rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                  >
+                    {fileName}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{fileName}</TooltipContent>
+              </Tooltip>
+            </h2>
             {file.CurrentStatus && (
               <StatusBadge intent={fileStatusIntentOf(file.CurrentStatus)}>
                 {file.CurrentStatus}
@@ -112,6 +120,7 @@ export function FileDetailsPanel({
         <ValidationResults
           fileId={file.Id}
           isValidating={isValidating}
+          fileStatus={file.CurrentStatus}
           recordCount={file.RecordCount}
           onUploadRectifiedFile={onUploadRectifiedFile}
         />

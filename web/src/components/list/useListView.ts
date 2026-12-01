@@ -57,7 +57,8 @@ interface ListViewOptions<Row, ColumnKey extends string> {
 
 /**
  * Sort and page state for one list (requirements UI-17, UI-18). The sort is remembered
- * for the browser-tab session; changing the sort or the page size returns to page 1.
+ * for the browser-tab session; changing the sort or the page size returns to page 1, and
+ * `resetSort` returns to the default sort on page 1 (keeping the page size).
  */
 export function useListView<Row, ColumnKey extends string>({
   listId,
@@ -89,6 +90,12 @@ export function useListView<Row, ColumnKey extends string>({
     setRequestedPage(1);
   };
 
+  const resetSort = () => {
+    setSort(defaultSort);
+    storeSort(listId, defaultSort);
+    setRequestedPage(1);
+  };
+
   const changePageSize = (nextPageSize: number) => {
     setPageSize(nextPageSize);
     setRequestedPage(1);
@@ -101,6 +108,7 @@ export function useListView<Row, ColumnKey extends string>({
   return {
     sort,
     sortBy,
+    resetSort,
     page,
     pageCount,
     pageSize,

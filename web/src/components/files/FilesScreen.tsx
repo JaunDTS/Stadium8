@@ -72,7 +72,7 @@ export function FilesScreen() {
     setDetailsWereClosed(true);
   };
 
-  // BR9: a new upload becomes the selected file and the log reloads on page 1.
+  // BR9: a new upload becomes the selected file and the log reloads newest first on page 1.
   const showUploadedFile = (fileId: number | undefined) => {
     selectFile(fileId);
     setUploadCount((previousCount) => previousCount + 1);

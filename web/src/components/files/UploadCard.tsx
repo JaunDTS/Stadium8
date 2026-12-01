@@ -48,7 +48,9 @@ export function UploadCard({ fileInputRef, onUploaded }: UploadCardProps) {
   const [uploadResult, setUploadResult] = useState<UploadResult>();
 
   const chooseFile = (event: ChangeEvent<HTMLInputElement>) => {
-    setChosenFile(event.target.files?.[0]);
+    // Cancelling the picker fires a change with no file; keep the earlier choice.
+    const pickedFile = event.target.files?.[0];
+    if (pickedFile) setChosenFile(pickedFile);
   };
 
   const upload = async () => {

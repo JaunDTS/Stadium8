@@ -85,6 +85,15 @@ export async function uploadWithActiveFileSetting(
       },
       file,
     );
+    // The back-end may answer 200 yet report a rejected file (e.g. a duplicate) as an error.
+    if (response?.MessageType?.trim().toLowerCase() === 'error') {
+      return {
+        status: 'failed',
+        messages: response.Messages?.length
+          ? response.Messages
+          : [UNEXPECTED_FAILURE],
+      };
+    }
     return {
       status: 'uploaded',
       fileId: response?.Id,

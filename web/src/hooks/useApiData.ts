@@ -1,6 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   isSessionEndedError,
@@ -36,26 +42,43 @@ export function useApiData<Data>(
   const requestKey = `${viewKey}#${refreshCount}`;
   const [settled, setSettled] = useState<SettledRequest<Data>>();
   const runLoad = useEffectEvent(load);
+  const currentViewKey = useRef(viewKey);
+  const requestCounter = useRef(0);
+  const newestSettledRequest = useRef(0);
 
   useEffect(() => {
-    let isCurrentRequest = true;
+    currentViewKey.current = viewKey;
+    requestCounter.current += 1;
+    const requestNumber = requestCounter.current;
+    // A slow refresh isn't dropped when the next one starts (that would starve a
+    // re-check slower than its interval); only results for another view, or older
+    // than one already shown, are ignored.
+    const isStillWanted = () =>
+      currentViewKey.current === viewKey &&
+      requestNumber > newestSettledRequest.current;
+
     runLoad().then(
       (data) => {
-        if (!isCurrentRequest) return;
+        if (!isStillWanted()) return;
+        newestSettledRequest.current = requestNumber;
         setSettled({ viewKey, state: { status: 'loaded', data } });
       },
       (error: unknown) => {
-        if (!isCurrentRequest) return;
+        if (!isStillWanted()) return;
         if (isSessionEndedError(error)) {
           leaveAppBecauseSessionEnded();
           return;
         }
-        setSettled({ viewKey, state: { status: 'failed', error } });
+        newestSettledRequest.current = requestNumber;
+        // A failed quiet refresh keeps the last loaded result on screen; the next
+        // re-check tries again.
+        setSettled((previous) =>
+          previous?.viewKey === viewKey && previous.state.status === 'loaded'
+            ? previous
+            : { viewKey, state: { status: 'failed', error } },
+        );
       },
     );
-    return () => {
-      isCurrentRequest = false;
-    };
   }, [viewKey, requestKey]);
 
   const reload = useCallback(() => {
