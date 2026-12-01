@@ -2,12 +2,14 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { AppFrame } from '@/components/app-shell/AppFrame';
+import { SessionTimingGuard } from '@/components/session/SessionTimingGuard';
 import { SCREEN_PATHS, SESSION_COOKIE_NAME } from '@/lib/auth/signed-in-user';
 
 /**
  * Server gate for every signed-in screen. It only checks that the browser holds a
  * `session` cookie (never its value); AppFrame then confirms the session is live
- * through the same-origin userinfo call before showing the screen.
+ * through the same-origin userinfo call before showing the screen, and the timing
+ * guard ends the session after the idle and 8-hour limits.
  */
 export default async function AuthenticatedLayout({
   children,
@@ -19,5 +21,10 @@ export default async function AuthenticatedLayout({
     redirect(SCREEN_PATHS.signIn);
   }
 
-  return <AppFrame>{children}</AppFrame>;
+  return (
+    <>
+      <AppFrame>{children}</AppFrame>
+      <SessionTimingGuard />
+    </>
+  );
 }

@@ -25,3 +25,9 @@
 - Tier 2: Sign out sits in a menu under the user's initials in the top bar. It ends the session with the sign-in service, waits for the answer, then reloads on the sign-in page with "You have been signed out."
 - Tier 2: The no-access message for users with neither role has its own Sign out button, using the same routine.
 - Tier 2: If the sign-in service doesn't confirm sign-out, the user stays in the app with an inline error and a Try again button.
+
+## Story 4 — Idle warning and automatic sign-out
+
+- Tier 2: The sign-in time is stored in the browser (localStorage) when sign-in succeeds, so every tab ends the session at the same 8-hour mark. It is cleared on sign-out. The idle clock stays per tab, as the brief planned.
+- Tier 2: The idle warning's "Sign out" button is an ordinary sign-out ("You have been signed out."). The inactivity message is only for an unanswered warning, and the 8-hour message only for the absolute limit.
+- Tier 2: This is the first story to use toasts, so the toast was restyled to the design (bottom-right, 360px, surface background with a severity stripe and icon, "Dismiss message", 6 s) and the old palette-colour debt cleared.

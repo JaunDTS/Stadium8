@@ -1,5 +1,6 @@
 import { logoutUser } from '@/lib/api/endpoints';
 import { statusCodeOf } from '@/lib/api/error-messages';
+import { forgetSignInTime } from '@/lib/auth/session-timing';
 import { SCREEN_PATHS } from '@/lib/auth/signed-in-user';
 
 /** The sign-in screen's query parameter that says why the user was signed out. */
@@ -8,6 +9,9 @@ export const SIGN_OUT_REASON_PARAM = 'signedOut';
 /** The notice the sign-in screen shows for each way of being signed out. */
 const SIGN_OUT_NOTICES = {
   user: 'You have been signed out.',
+  inactive: 'You were signed out because you were inactive.',
+  'time-limit':
+    'You were signed out because your session reached its 8-hour limit.',
 } as const;
 
 export type SignOutReason = keyof typeof SIGN_OUT_NOTICES;
@@ -57,5 +61,6 @@ export function leaveAppForSignIn(reason: SignOutReason): void {
 /** The one sign-out routine: end the session, then leave for sign-in. Rejects, without leaving, when the session couldn't be ended. */
 export async function signOut(reason: SignOutReason): Promise<void> {
   await endSession();
+  forgetSignInTime();
   leaveAppForSignIn(reason);
 }

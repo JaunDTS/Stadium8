@@ -15,7 +15,12 @@
 | `PermissionDenied` | `web/src/components/app-shell/PermissionDenied.tsx` | Panel naming the screen, its required role, the user's role, the administrator line, and a "Go to {first screen}" link |
 | `TopBar` | `web/src/components/app-shell/TopBar.tsx` | Brand `banner` with app name; with `user`, adds name, role label and the `UserMenu` |
 | `UserMenu` | `web/src/components/app-shell/UserMenu.tsx` | Initials avatar button ("Open user menu") opening a menu with the email and "Sign out"; failed sign-out shows `SignOutFailedAlert` beneath it |
-| `signOut`, `endSession`, `leaveAppForSignIn`, `signedOutPathFor`, `signOutNoticeFor`, `SignOutReason`, `SIGN_OUT_REASON_PARAM` | `web/src/lib/auth/sign-out.ts` | The one sign-out routine (BR7): POST logout and wait (401 counts as already signed out), then full-page `replace` to `/sign-in?signedOut=<reason>`; reason → sign-in notice text |
+| `signOut`, `endSession`, `leaveAppForSignIn`, `signedOutPathFor`, `signOutNoticeFor`, `SignOutReason`, `SIGN_OUT_REASON_PARAM` | `web/src/lib/auth/sign-out.ts` | The one sign-out routine (BR7): POST logout and wait (401 counts as already signed out), forget the sign-in time, then full-page `replace` to `/sign-in?signedOut=<reason>`; reasons `user` / `inactive` / `time-limit` → sign-in notice text |
+| `recordSignInTime`, `signInTimeOrNow`, `forgetSignInTime`, `sessionTimingStateAt`, idle / absolute limit constants, `USER_ACTIVITY_EVENTS` | `web/src/lib/auth/session-timing.ts` | Browser-only session clocks: 14 min idle warning, 15 min idle and 8 h absolute sign-out; sign-in time kept in `localStorage` (shared by tabs) |
+| `SessionTimingGuard` | `web/src/components/session/SessionTimingGuard.tsx` | Mounted by the `(authenticated)` layout: per-tab idle clock from user input, opens `IdleWarningDialog`, "Stay signed in" toast, runs `signOut('inactive' / 'time-limit')` with retry |
+| `IdleWarningDialog` | `web/src/components/session/IdleWarningDialog.tsx` | The idle warning alert dialog (`open`, `onStaySignedIn`, `onSignOut`): "Stay signed in" focused, Escape = stay, optional sign-out failure alert |
+| `AlertDialog` family | `web/src/components/ui/alert-dialog.tsx` | Shadcn alert dialog (focus trap, focus restore, `role="alertdialog"`) |
+| `useToast` / `ToastProvider`, `ToastContainer`, `Toast` | `web/src/contexts/ToastContext.tsx`, `web/src/components/toast/` | App-wide toasts (provider + container in the root layout): bottom-right, 360px, surface fill with severity stripe and icon, "Dismiss message", 6 s auto-dismiss |
 | `useSignOut` | `web/src/components/app-shell/useSignOut.ts` | Hook over `signOut` for a control: ignores repeat requests while running, exposes `isSigningOut` / `signOutFailed` |
 | `SignOutFailedAlert` | `web/src/components/app-shell/SignOutFailedAlert.tsx` | Inline "We couldn't sign you out…" error with a "Try again" button |
 | `SignOutNotice` | `web/src/components/app-shell/SignOutNotice.tsx` | Sign-in screen `status` notice for the `signedOut` reason (render inside `Suspense`; it reads search params) |
@@ -32,5 +37,4 @@
 - Type scale follows the design system (`text-sm` = 13px body); Inter is loaded once in the root layout through `next/font/google` (`--font-inter`).
 
 ## Cross-epic debt
-- Toast colours in `web/src/types/toast.ts` still use Tailwind palette utilities (`bg-green-50` etc.); move them to the status tokens when toasts are first used.
 - `/files`, `/file-log`, `/transactions` and `/transaction-records` are placeholder pages until the file-upload-and-file-log, transaction-approval and transaction-records-export epics build them.

@@ -17,6 +17,7 @@ import {
   signInFailureFor,
   type SignInFailure,
 } from '@/lib/auth/sign-in-failure';
+import { recordSignInTime } from '@/lib/auth/session-timing';
 import { landingPathFor } from '@/lib/auth/signed-in-user';
 
 export default function SignInPage() {
@@ -43,6 +44,7 @@ export default function SignInPage() {
       setIsSigningIn(false);
       return;
     }
+    recordSignInTime();
 
     try {
       const signedInUser = await getUserInfo();

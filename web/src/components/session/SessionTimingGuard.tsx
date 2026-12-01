@@ -1,0 +1,128 @@
+'use client';
+
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+
+import { SignOutFailedAlert } from '@/components/app-shell/SignOutFailedAlert';
+import { useSignOut } from '@/components/app-shell/useSignOut';
+import { IdleWarningDialog } from '@/components/session/IdleWarningDialog';
+import { useToast } from '@/contexts/ToastContext';
+import {
+  SESSION_TIMING_CHECK_INTERVAL_MS,
+  sessionTimingStateAt,
+  signInTimeOrNow,
+  USER_ACTIVITY_EVENTS,
+} from '@/lib/auth/session-timing';
+import type { SignOutReason } from '@/lib/auth/sign-out';
+
+/** After an automatic sign-out the service didn't confirm, wait this long before asking again. */
+const AUTOMATIC_SIGN_OUT_RETRY_MS = 10 * 1000;
+
+const STILL_SIGNED_IN_MESSAGE = 'You are still signed in.';
+
+/**
+ * Enforces the session time limits in the browser (BR8, BR9). This tab's idle clock
+ * restarts on pointer, keyboard, scroll and touch input; after 14 idle minutes the
+ * warning opens, and while it is open only its own buttons count. At 15 idle minutes,
+ * or 8 hours after sign-in whatever the user is doing, the shared sign-out routine runs.
+ */
+export function SessionTimingGuard() {
+  const { showToast } = useToast();
+  const { signOut, isSigningOut, signOutFailed } = useSignOut();
+  const [isWarningOpen, setIsWarningOpen] = useState(false);
+  const [signOutReason, setSignOutReason] = useState<SignOutReason>('user');
+  const isWarningOpenRef = useRef(false);
+  const lastActivityAtRef = useRef<number | null>(null);
+  const lastAutomaticSignOutAtRef = useRef<number | null>(null);
+
+  const showWarning = (shouldShow: boolean) => {
+    isWarningOpenRef.current = shouldShow;
+    setIsWarningOpen(shouldShow);
+  };
+
+  const signOutFor = (reason: SignOutReason) => {
+    setSignOutReason(reason);
+    void signOut(reason);
+  };
+
+  const checkSessionTiming = useEffectEvent(() => {
+    const now = Date.now();
+
+    // Read on every check: signing in again in another tab starts a new 8-hour window.
+    const timingState = sessionTimingStateAt(
+      now,
+      signInTimeOrNow(),
+      lastActivityAtRef.current ?? now,
+    );
+
+    if (timingState.status === 'expired') {
+      const lastAttemptAt = lastAutomaticSignOutAtRef.current;
+      if (
+        lastAttemptAt !== null &&
+        now - lastAttemptAt < AUTOMATIC_SIGN_OUT_RETRY_MS
+      ) {
+        return;
+      }
+      lastAutomaticSignOutAtRef.current = now;
+      signOutFor(timingState.reason);
+      return;
+    }
+
+    if (timingState.status === 'idle-warning' && !isWarningOpenRef.current) {
+      showWarning(true);
+    }
+  });
+
+  useEffect(() => {
+    // Opening a signed-in screen is itself activity.
+    lastActivityAtRef.current = Date.now();
+    const recordActivity = () => {
+      if (isWarningOpenRef.current) return;
+      lastActivityAtRef.current = Date.now();
+    };
+    const listenerOptions = { capture: true, passive: true };
+    for (const eventType of USER_ACTIVITY_EVENTS) {
+      document.addEventListener(eventType, recordActivity, listenerOptions);
+    }
+
+    const intervalId = window.setInterval(
+      checkSessionTiming,
+      SESSION_TIMING_CHECK_INTERVAL_MS,
+    );
+
+    return () => {
+      window.clearInterval(intervalId);
+      for (const eventType of USER_ACTIVITY_EVENTS) {
+        document.removeEventListener(
+          eventType,
+          recordActivity,
+          listenerOptions,
+        );
+      }
+    };
+  }, []);
+
+  const staySignedIn = () => {
+    lastActivityAtRef.current = Date.now();
+    showWarning(false);
+    showToast({ variant: 'success', title: STILL_SIGNED_IN_MESSAGE });
+  };
+
+  return (
+    <>
+      <IdleWarningDialog
+        open={isWarningOpen}
+        onStaySignedIn={staySignedIn}
+        onSignOut={() => signOutFor('user')}
+        onRetrySignOut={() => signOutFor(signOutReason)}
+        isSigningOut={isSigningOut}
+        signOutFailed={signOutFailed}
+      />
+      {signOutFailed && !isWarningOpen && (
+        <SignOutFailedAlert
+          onRetry={() => signOutFor(signOutReason)}
+          className="bg-background fixed bottom-6 left-1/2 z-50 w-80 -translate-x-1/2 shadow-lg"
+        />
+      )}
+    </>
+  );
+}

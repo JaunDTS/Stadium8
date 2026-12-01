@@ -18,7 +18,11 @@
       "Check that File Importers should reach their file log only through Files: a File Importer who opens the File log address sees \"You don't have access to File log\" (it needs the Approver role).",
       "Check sign-out against the real service: the app assumes the sign-in service clears the session cookie when you sign out. If it doesn't, you still reach the sign-in page, just a moment later.",
       "Check what happens if the sign-in service answers sign-out with \"not signed in\": the app treats you as already signed out and goes to the sign-in page instead of showing an error.",
-      "Check the failed sign-out wording: \"We couldn't sign you out. Check your connection and try again.\" with a Try again button."
+      "Check the failed sign-out wording: \"We couldn't sign you out. Check your connection and try again.\" with a Try again button.",
+      "Check the idle warning's Sign out button: it takes you to the sign-in page with \"You have been signed out.\" The \"because you were inactive\" message appears only when you ignore the warning for 60 seconds.",
+      "Check pressing Escape on the idle warning: it keeps you signed in, the same as clicking \"Stay signed in\".",
+      "Check that while the idle warning is open, moving the mouse or typing does not dismiss it. You have to choose a button.",
+      "Check multiple tabs: the 8-hour limit is shared by all your open tabs, but each tab keeps its own idle clock, so an idle background tab can show the warning and sign you out of every tab."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
@@ -50,12 +54,12 @@
     },
     "4": {
       "storyId": "74ea58ad-c5ea-495f-9f72-f26b032c10dc",
-      "status": "pending",
+      "status": "complete",
       "e2eStatus": "deferred",
-      "startedAt": null,
-      "completedAt": null
+      "startedAt": "2026-12-01T13:15:04.176Z",
+      "completedAt": "2026-12-01T13:22:53.991Z"
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-01T13:14:07.938Z"
+  "lastUpdated": "2026-12-01T13:22:53.991Z"
 }
