@@ -62,7 +62,7 @@ Two services. The browser reaches both **through the Next.js app via a same-orig
 | Aspect | TransactionManagement API | BffAuthentication API |
 |---|---|---|
 | Base URL | `http://localhost:10005/transactions-api` — note the `/transactions-api` path prefix, which the spec's server URL (`http://localhost:10005`) omits; confirmed by the user | `http://localhost:10010` |
-| Base-URL env var | `NEXT_PUBLIC_API_BASE_URL=http://localhost:10005/transactions-api` | `NEXT_PUBLIC_AUTH_API_BASE_URL=http://localhost:10010` |
+| Base-URL env var | `TRANSACTIONS_API_BASE_URL=http://localhost:10005/transactions-api` (server-only; the destination of the same-origin `/transactions-api/*` rewrite) | `AUTH_API_BASE_URL=http://localhost:10010` (server-only; the destination of the same-origin `/v1/auth/*` and `/v1/health` rewrites) |
 | Auth scheme | cookie | cookie (issues the `session` cookie) |
 | Auth header | `Cookie` (browser-managed). Write operations (approve, reject) also require a `LastChangedUser` header carrying the acting user's name | `Cookie` (browser-managed) |
 | Auth value format | `session={opaque-token}` — never held by frontend code | `session={opaque-token}` |
@@ -81,7 +81,7 @@ Two services. The browser reaches both **through the Next.js app via a same-orig
 |---|---|
 | `documentation/APIDefinition.txt` | user-provided — TransactionManagement, OpenAPI 3.0.3 YAML saved as `.txt`. Its `SessionCookie` description references unversioned `/auth/*` paths; the auth spec's `/v1/auth/*` paths are authoritative. |
 | `documentation/AuthenticationAPIDefinition.txt` | user-provided — BffAuthentication, OpenAPI 3.0.3 YAML saved as `.txt` |
-| `generated-docs/specs/api-spec.yaml` | generated — canonical spec, produced during BUILD (not yet present) |
+| `generated-docs/specs/api-spec.yaml` | generated — canonical merged spec, produced during BUILD |
 
 ---
 
