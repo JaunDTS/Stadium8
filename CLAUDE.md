@@ -11,7 +11,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-No project yet. Run `/start` to describe what you're building — this section will then describe your app.
+Transaction Management: an internal staff tool for importing bank-transaction files and vetting their transactions. A File Importer uploads files, fixes validation errors and tracks each file's processing; an Approver approves or rejects (with a reason) transactions from all files, and looks up or exports decided records.
+
+- Roles: `File Importer`, `Approver` (no other role exists).
+- Auth: server-side, browser-managed `session` cookie from the sign-in service. No token in frontend code.
+- Data source: existing API, two live backend services reached through a same-origin Next.js proxy. No mocks.
+
+Facts and detail: `generated-docs/project.md`. Epics and briefs: `generated-docs/epics/`. Reusable code and conventions: `generated-docs/architecture.md`.
 
 ## Repository Structure
 
