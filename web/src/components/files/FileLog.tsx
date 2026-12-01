@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { CircleAlert, FileText } from 'lucide-react';
 
 import { ListPager } from '@/components/list/ListPager';
@@ -27,6 +27,7 @@ import {
   type SortState,
   type SortValue,
 } from '@/lib/list/sorting';
+import { cn } from '@/lib/utils';
 import type { FileLog as FileLogEntry } from '@/types/api-generated';
 
 const FILE_NOUN: CountNoun = { singular: 'file', plural: 'files' };
@@ -66,15 +67,29 @@ const COLUMNS: {
 interface FileLogProps {
   /** The File Importer's log invites an upload when empty; the Approver's is read-only. */
   isFileImporter: boolean;
+  /** Changing it reloads the log and returns it to page 1 (e.g. after an upload). */
+  reloadKey?: number;
+  /** The file whose row is highlighted and marked selected. */
+  selectedFileId?: number;
+  /** Opens the file picker from the empty log's "Choose a file to upload"; omitted, no button shows. */
+  onChooseFile?: () => void;
 }
 
 /**
  * The file log both roles see: every uploaded file with its name, process date, record
  * count and status, sortable on any column (default newest first) and paged.
  */
-export function FileLog({ isFileImporter }: FileLogProps) {
+export function FileLog({
+  isFileImporter,
+  reloadKey = 0,
+  selectedFileId,
+  onChooseFile,
+}: FileLogProps) {
   const headingId = useId();
-  const { state, reload } = useApiData(() => getFileLogs(ACTIVE_FILES));
+  const { state, reload } = useApiData(
+    () => getFileLogs(ACTIVE_FILES),
+    reloadKey,
+  );
   const files =
     state.status === 'loaded' ? (state.data?.FileLog ?? NO_FILES) : NO_FILES;
   const listView = useListView({
@@ -83,6 +98,12 @@ export function FileLog({ isFileImporter }: FileLogProps) {
     sortValueOf: SORT_VALUE_OF,
     defaultSort: NEWEST_FIRST,
   });
+
+  const [listedReloadKey, setListedReloadKey] = useState(reloadKey);
+  if (listedReloadKey !== reloadKey) {
+    setListedReloadKey(reloadKey);
+    listView.goToPage(1);
+  }
 
   return (
     <section aria-labelledby={headingId} className="min-w-0 space-y-3">
@@ -128,6 +149,11 @@ export function FileLog({ isFileImporter }: FileLogProps) {
               ? 'Upload a transactions file to start.'
               : 'Files appear here once a File Importer uploads them.'}
           </p>
+          {onChooseFile && (
+            <Button className="mt-2" onClick={onChooseFile}>
+              Choose a file to upload
+            </Button>
+          )}
         </div>
       )}
 
@@ -152,29 +178,43 @@ export function FileLog({ isFileImporter }: FileLogProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {listView.visibleRows.map((file, rowIndex) => (
-                <TableRow
-                  key={file.Id ?? `row-${rowIndex}`}
-                  className="even:bg-muted"
-                >
-                  <TableCell className="whitespace-normal break-all">
-                    {file.CurrentFileName}
-                  </TableCell>
-                  <TableCell className="tabular-nums">
-                    {formatDateTime(file.ProcessDate)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {file.RecordCount}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge
-                      intent={fileStatusIntentOf(file.CurrentStatus)}
+              {listView.visibleRows.map((file, rowIndex) => {
+                const isSelected =
+                  selectedFileId !== undefined && file.Id === selectedFileId;
+                return (
+                  <TableRow
+                    key={file.Id ?? `row-${rowIndex}`}
+                    aria-selected={isSelected || undefined}
+                    className={
+                      isSelected
+                        ? 'bg-primary/12 hover:bg-primary/12'
+                        : 'even:bg-muted'
+                    }
+                  >
+                    <TableCell
+                      className={cn(
+                        'whitespace-normal break-all',
+                        isSelected && 'shadow-[inset_3px_0_0_0_var(--primary)]',
+                      )}
                     >
-                      {file.CurrentStatus}
-                    </StatusBadge>
-                  </TableCell>
-                </TableRow>
-              ))}
+                      {file.CurrentFileName}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatDateTime(file.ProcessDate)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {file.RecordCount}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge
+                        intent={fileStatusIntentOf(file.CurrentStatus)}
+                      >
+                        {file.CurrentStatus}
+                      </StatusBadge>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>

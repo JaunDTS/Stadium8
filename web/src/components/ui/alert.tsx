@@ -12,6 +12,11 @@ const alertVariants = cva(
         // Design: severity tint + border + 4px left stripe; the text keeps the normal text colour.
         destructive:
           'border-destructive border-l-4 bg-destructive-tint text-foreground [&>svg]:text-destructive',
+        success:
+          'border-success border-l-4 bg-success-tint text-foreground [&>svg]:text-success',
+        warning:
+          'border-warning border-l-4 bg-warning-tint text-foreground [&>svg]:text-warning',
+        info: 'border-info border-l-4 bg-info-tint text-foreground [&>svg]:text-info',
       },
     },
     defaultVariants: {

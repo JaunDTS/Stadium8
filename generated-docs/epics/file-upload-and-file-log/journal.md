@@ -13,3 +13,9 @@
 - The Files and File log placeholders are replaced by the real file log. Both roles see every file's name, process date, record count and coloured status label, newest first, with a file count, an empty message and an error message with Try again.
 - Built the shared list pieces that later screens reuse: sortable column headings, the footer pager with Rows per page 5/10/20/50, status badges, and a date formatter that shows 'YYYY-MM-DD HH:mm' or the back-end's text if it can't be read.
 - Added one shared way for screens to load data. If the back-end says the session has ended (401), the user goes straight to sign-in with a 'session ended' notice instead of seeing an error.
+
+## Story 2: Upload a transactions file and see the outcome
+
+- Uploading looks up the back-end's single active file setting at the moment you press Upload. If there's no active setting, or more than one, or it's missing its ID or name, the upload alert says so and asks you to contact your system administrator; the app never guesses.
+- The inline alert now has success, warning and info styles next to the existing error style, each with a tinted fill token in globals.css, so later screens can reuse them.
+- A 401 from the settings lookup or the upload sends the user to sign-in with the 'session ended' notice, closing the upload part of the cross-epic 401 debt.

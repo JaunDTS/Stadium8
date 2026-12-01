@@ -1,0 +1,181 @@
+'use client';
+
+import { useId, useState, type ChangeEvent, type RefObject } from 'react';
+import {
+  CircleAlert,
+  CircleCheck,
+  FileUp,
+  LoaderCircle,
+  Upload,
+  X,
+} from 'lucide-react';
+
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from '@/components/ui/card';
+import { useToast } from '@/contexts/ToastContext';
+import { leaveAppBecauseSessionEnded } from '@/lib/auth/sign-out';
+import { uploadWithActiveFileSetting } from '@/lib/files/upload-file';
+
+interface UploadResult {
+  succeeded: boolean;
+  heading: string;
+  messages: string[];
+}
+
+interface UploadCardProps {
+  /** The hidden file input, shared so other controls (e.g. the empty log's button) can open the same picker. */
+  fileInputRef: RefObject<HTMLInputElement | null>;
+  /** Called after the back-end accepts a file, with the new file log entry's Id. */
+  onUploaded: (fileId: number | undefined) => void;
+}
+
+/**
+ * The File Importer's upload card: choose a .csv/.txt file, upload it with the single
+ * active file setting, and see the back-end's outcome in a dismissible alert (plus a
+ * confirmation toast on success).
+ */
+export function UploadCard({ fileInputRef, onUploaded }: UploadCardProps) {
+  const headingId = useId();
+  const { showToast } = useToast();
+  const [chosenFile, setChosenFile] = useState<File>();
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadResult, setUploadResult] = useState<UploadResult>();
+
+  const chooseFile = (event: ChangeEvent<HTMLInputElement>) => {
+    setChosenFile(event.target.files?.[0]);
+  };
+
+  const upload = async () => {
+    if (!chosenFile || isUploading) return;
+    const fileName = chosenFile.name;
+    setIsUploading(true);
+    setUploadResult(undefined);
+
+    const outcome = await uploadWithActiveFileSetting(chosenFile);
+    if (outcome.status === 'session-ended') {
+      leaveAppBecauseSessionEnded();
+      return;
+    }
+
+    setIsUploading(false);
+    if (outcome.status === 'failed') {
+      setUploadResult({
+        succeeded: false,
+        heading: 'Upload failed',
+        messages: outcome.messages,
+      });
+      return;
+    }
+
+    const heading = `${fileName} was uploaded`;
+    setUploadResult({ succeeded: true, heading, messages: outcome.messages });
+    setChosenFile(undefined);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    showToast({ variant: 'success', title: heading });
+    onUploaded(outcome.fileId);
+  };
+
+  return (
+    <Card
+      aria-labelledby={headingId}
+      className="gap-4 rounded-lg"
+      role="region"
+    >
+      <CardHeader>
+        <h2 id={headingId} className="text-xl">
+          Upload a transactions file
+        </h2>
+        <CardDescription>
+          Files use the standard transactions-file layout. The back-end checks
+          for duplicate files and validates every record by its transaction
+          type.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            asChild
+            variant="ghost"
+            className="border-input cursor-pointer border has-[input:disabled]:pointer-events-none has-[input:disabled]:opacity-50 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-solid"
+          >
+            <label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,.txt"
+                className="sr-only"
+                disabled={isUploading}
+                onChange={chooseFile}
+              />
+              <FileUp aria-hidden="true" />
+              Choose file
+            </label>
+          </Button>
+          <span
+            className={
+              chosenFile ? 'min-w-0 break-all' : 'text-muted-foreground'
+            }
+          >
+            {chosenFile ? chosenFile.name : 'No file chosen'}
+          </span>
+          <Button
+            disabled={!chosenFile || isUploading}
+            onClick={() => void upload()}
+          >
+            {isUploading ? (
+              <>
+                <LoaderCircle aria-hidden="true" className="animate-spin" />
+                Uploading…
+              </>
+            ) : (
+              <>
+                <Upload aria-hidden="true" />
+                Upload
+              </>
+            )}
+          </Button>
+        </div>
+
+        {uploadResult && (
+          <Alert
+            variant={uploadResult.succeeded ? 'success' : 'destructive'}
+            className="pr-12"
+          >
+            {uploadResult.succeeded ? (
+              <CircleCheck aria-hidden="true" />
+            ) : (
+              <CircleAlert aria-hidden="true" />
+            )}
+            <AlertTitle className="line-clamp-none font-semibold break-words">
+              {uploadResult.heading}
+            </AlertTitle>
+            {uploadResult.messages.length > 0 && (
+              <AlertDescription>
+                <ul className="space-y-0.5">
+                  {uploadResult.messages.map((message, messageIndex) => (
+                    <li key={messageIndex}>{message}</li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            )}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="absolute top-2 right-2 size-7"
+              aria-label="Dismiss upload message"
+              onClick={() => setUploadResult(undefined)}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </Alert>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

@@ -16,7 +16,10 @@
       "Check the dates on screen look right: dates the back-end sends without a time zone are shown as its own clock time, and dates that carry a time zone are converted to your local time.",
       "When the file log can't load, the alert shows 'Couldn't load the file log.' with the technical reason underneath (for example 'Internal Server Error: Something went wrong on the server'). Should that technical line stay visible to staff?",
       "When your session has ended and you open a screen, the sign-in page says 'Your session has ended. Please sign in again.' Is that wording right?",
-      "The chosen sort is remembered for the browser tab: it survives a page reload but not a new tab. Is that what 'kept for the session' should mean?"
+      "The chosen sort is remembered for the browser tab: it survives a page reload but not a new tab. Is that what 'kept for the session' should mean?",
+      "If there's no active file setting, or more than one, the upload alert shows wording we wrote ourselves, for example 'No file setting is active on the back-end… Ask your system administrator to activate one.' Check it reads right for your administrators.",
+      "The success confirmation reads '{file name} was uploaded', the same as the alert heading, without a transaction count. Is that wording right?",
+      "An upload shows the green 'was uploaded' message whenever the back-end answers OK, even if its reply type says 'Warning'. If a file with some failing records comes back OK, check a green message is what you expect."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
@@ -26,7 +29,7 @@
   "phase": "BUILD",
   "stories": {
     "1": { "storyId": "ce1a9763-4b23-40e6-a50f-ac876e9ff5b9", "status": "complete", "e2eStatus": "deferred", "startedAt": "2026-12-01T15:01:24.000Z", "completedAt": "2026-12-01T15:10:07.000Z" },
-    "2": { "storyId": "0c533086-6351-494a-9df9-37822bad429b", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
+    "2": { "storyId": "0c533086-6351-494a-9df9-37822bad429b", "status": "complete", "e2eStatus": "deferred", "startedAt": "2026-12-01T15:11:00.000Z", "completedAt": "2026-12-01T15:17:09.000Z" },
     "3": { "storyId": "a6cad61b-2de2-4304-b43d-70cf4c510b12", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
     "4": { "storyId": "7547166f-d76f-4045-9419-bd42ac7214a9", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null }
   },
