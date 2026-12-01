@@ -24,7 +24,8 @@ export function UserMenu({ user }: { user: UserInfoRead }) {
 
   return (
     <div className="relative">
-      <DropdownMenu>
+      {/* Non-modal: a modal menu aria-hides the frame while it still holds the focusable trigger and nav links (axe aria-hidden-focus). Escape and outside clicks still close it and return focus to the trigger. */}
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger
           aria-label="Open user menu"
           className="bg-brand-avatar text-brand-avatar-foreground focus-visible:outline-ring flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
