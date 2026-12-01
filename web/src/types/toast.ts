@@ -16,7 +16,7 @@ export interface Toast {
   variant: ToastVariant;
   title: string;
   message?: string;
-  duration?: number; // Duration in milliseconds (default: 5000)
+  duration?: number; // Duration in milliseconds (default: 6000)
   dismissible?: boolean; // Whether user can manually dismiss (default: true)
   onClick?: () => void; // Optional click handler for interactive toasts
 }
@@ -72,39 +72,8 @@ export interface ToastContainerProps {
  * Default toast configuration values
  */
 export const TOAST_DEFAULTS = {
-  DURATION: 5000, // 5 seconds
+  DURATION: 6000, // the design's 6-second auto-dismiss
   MAX_TOASTS: 3,
-  POSITION: 'top-right' as const,
+  POSITION: 'bottom-right' as const,
   DISMISSIBLE: true,
-} as const;
-
-/**
- * Toast variant configuration
- * Maps variants to their visual properties
- */
-export const TOAST_VARIANT_CONFIG = {
-  success: {
-    bgColor: 'bg-green-50',
-    borderColor: 'border-green-200',
-    textColor: 'text-green-900',
-    iconColor: 'text-green-600',
-  },
-  error: {
-    bgColor: 'bg-red-50',
-    borderColor: 'border-red-200',
-    textColor: 'text-red-900',
-    iconColor: 'text-red-600',
-  },
-  info: {
-    bgColor: 'bg-blue-50',
-    borderColor: 'border-blue-200',
-    textColor: 'text-blue-900',
-    iconColor: 'text-blue-600',
-  },
-  warning: {
-    bgColor: 'bg-amber-50',
-    borderColor: 'border-amber-200',
-    textColor: 'text-amber-900',
-    iconColor: 'text-amber-600',
-  },
 } as const;

@@ -7,13 +7,18 @@
  * - Request/response logging for development
  * - Type-safe API responses
  *
- * USAGE:
- * 1. Update API_BASE_URL in constants.ts or environment variables
- * 2. Define your API endpoints as functions that call apiClient
- * 3. Customize error handling and logging as needed
+ * Every call goes to a same-origin path (see TRANSACTIONS_API_BASE_PATH /
+ * AUTH_API_BASE_PATH in constants.ts); next.config.ts rewrites those paths to the
+ * real back-end origins, so the browser sends the `session` cookie same-origin.
+ * Define endpoint functions in endpoints.ts on top of get/post/put/del/apiClient.
  */
 
-import { API_BASE_URL } from '@/lib/utils/constants';
+import { UNAUTHORIZED_DEFAULT_DETAIL } from '@/lib/api/error-messages';
+import {
+  AUTH_API_BASE_PATH,
+  AUTH_SERVICE_ENDPOINT_PREFIXES,
+  TRANSACTIONS_API_BASE_PATH,
+} from '@/lib/utils/constants';
 import type {
   APIError,
   APIRequestConfig,
@@ -91,6 +96,20 @@ export async function apiClient<T = unknown>(
 }
 
 /**
+ * Picks the same-origin base path of the service that serves `endpoint`: the sign-in
+ * service's paths (`/v1/auth/*`, `/v1/health`) go to its rewrite, everything else to
+ * the TransactionManagement rewrite.
+ */
+function serviceBasePathFor(endpoint: string): string {
+  const isAuthServiceEndpoint = AUTH_SERVICE_ENDPOINT_PREFIXES.some((prefix) =>
+    endpoint.startsWith(prefix),
+  );
+  return isAuthServiceEndpoint
+    ? AUTH_API_BASE_PATH
+    : TRANSACTIONS_API_BASE_PATH;
+}
+
+/**
  * Builds the full URL with query parameters.
  *
  * Array values serialize as repeated params (`['a','b']` → `?k=a&k=b`); for
@@ -101,7 +120,7 @@ export async function apiClient<T = unknown>(
  * never a meaningful filter selection.
  */
 function buildUrl(endpoint: string, params?: QueryParams): string {
-  const baseUrl = `${API_BASE_URL}${endpoint}`;
+  const baseUrl = `${serviceBasePathFor(endpoint)}${endpoint}`;
 
   if (!params) {
     return baseUrl;
@@ -253,7 +272,7 @@ async function handleErrorResponse(
         statusCode,
         errorMessages.length > 0
           ? errorMessages
-          : ['Your session may have expired. Please log in again.'],
+          : [UNAUTHORIZED_DEFAULT_DETAIL],
         url,
       );
 
@@ -379,7 +398,11 @@ function sanitizeBodyForLogging(body: BodyInit | null): unknown {
 
     // Remove or mask sensitive fields
     Object.keys(sanitized).forEach((key) => {
-      if (sensitiveFields.some((field) => key.toLowerCase().includes(field))) {
+      if (
+        sensitiveFields.some((field) =>
+          key.toLowerCase().includes(field.toLowerCase()),
+        )
+      ) {
         sanitized[key] = '***REDACTED***';
       }
     });

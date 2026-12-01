@@ -35,6 +35,17 @@ ALWAYS WRITE THIS SECTION, even when empty — use the "nothing yet" line below,
 orchestrator never has to create it and every reader can count on finding it.
 -->
 
+- **Sign-in screen — brand top bar with "Transaction Management", then a centred card headed "Sign in" with Username / Password fields and a "Sign in" button; failure messages appear above the fields** *(sign-in-and-app-shell, 2026-12-01)*
+  Answers the Uncertainty "No sign-in screen is designed."
+- **App shell — Sign out lives in a menu opened by clicking your initials in the top bar (shows your email + "Sign out")** *(sign-in-and-app-shell, 2026-12-01)*
+  Answers "no sign-out control in the header". Chosen over a standalone Sign out button.
+- **App shell — no logo square; the top bar shows just "Transaction Management" until a logo arrives** *(sign-in-and-app-shell, 2026-12-01)*
+  Answers the Uncertainty "No logo." Overrides the design's empty outlined brand-mark placeholder.
+- **Sign-out landing — the sign-in screen says why: "You have been signed out." / "You were signed out because you were inactive." / "You were signed out because your session reached its 8-hour limit."** *(sign-in-and-app-shell, 2026-12-01)*
+  Answers where the user lands after sign-out (idle dialog "Sign out" was inert in the prototype).
+- **Signed in with no recognised role — "You don't have access to Transaction Management" in the frame, ask your system administrator for a role, with Sign out** *(sign-in-and-app-shell, 2026-12-01)*
+- **Idle sign-out — the idle timeout and the warning's countdown are settings: `SESSION_IDLE_TIMEOUT_MINUTES` (default 15) and `SESSION_INACTIVITY_COUNTDOWN_SECONDS` (default 60); the warning appears that many seconds before the timeout** *(sign-in-and-app-shell, 2026-12-01)*
+  Your call while testing; replaces the fixed 15-minute / 60-second values.
 - **Files — upload alert: a short client heading ("Upload failed" or "{file name} was uploaded"), with the back-end's own Messages listed under it** *(file-upload-and-file-log, 2026-12-01)*
   Answers the "Upload alert wording: client text or back-end text?" uncertainty; the prototype's longer simulated titles are not used.
 - **Files — the "MessageType: {type}" hint line is hidden from users** *(file-upload-and-file-log, 2026-12-01)*

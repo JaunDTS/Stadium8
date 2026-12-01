@@ -8,6 +8,10 @@ const isCI = !!process.env.CI;
 // `npm run test:e2e` keeps the fast dev server.
 const e2eProd = !!process.env.E2E_PROD;
 const port = e2eProd ? 3100 : 3000;
+// Where Playwright's own Chromium can't be downloaded (a TLS-inspecting proxy, or
+// antivirus stalling the unpack), PLAYWRIGHT_CHANNEL=chrome or msedge drives the
+// browser already installed on the machine instead. Unset means the bundled Chromium.
+const installedBrowserChannel = process.env.PLAYWRIGHT_CHANNEL || undefined;
 
 export default defineConfig({
   testDir: './e2e',
@@ -21,12 +25,14 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    // Video needs Playwright's own ffmpeg download, which is missing wherever the
+    // installed-browser channel is the workaround, so record video only with the bundled browser.
+    video: installedBrowserChannel ? 'off' : 'retain-on-failure',
   },
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], channel: installedBrowserChannel },
     },
   ],
   webServer: {

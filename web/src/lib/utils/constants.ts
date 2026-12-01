@@ -6,12 +6,19 @@
  */
 
 /**
- * API base URL - Retrieved from environment variable
- * Set NEXT_PUBLIC_API_BASE_URL in your .env.local file
- * Default: http://localhost:8042 (adjust as needed)
+ * Same-origin paths the browser uses to reach the two back-end services.
+ * `next.config.ts` rewrites them to the real origins, which live only in server-side
+ * env vars, so the browser never calls a backend directly and the HttpOnly `session`
+ * cookie stays same-origin. Never point these at a backend origin.
  */
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8042';
+export const TRANSACTIONS_API_BASE_PATH = '/transactions-api';
+export const AUTH_API_BASE_PATH = '';
+
+/** Endpoint paths served by the sign-in (BffAuthentication) service rather than TransactionManagement. */
+export const AUTH_SERVICE_ENDPOINT_PREFIXES = [
+  '/v1/auth/',
+  '/v1/health',
+] as const;
 
 /**
  * Default pagination settings

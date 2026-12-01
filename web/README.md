@@ -14,8 +14,17 @@ Next.js 16 frontend application with TypeScript, React 19, Tailwind CSS 4 and Sh
    Create a `.env.local` file:
 
    ```env
-   NEXT_PUBLIC_API_BASE_URL=http://localhost:8042
+   AUTH_API_BASE_URL=http://localhost:10010
+   TRANSACTIONS_API_BASE_URL=http://localhost:10005/transactions-api
+   SESSION_IDLE_TIMEOUT_MINUTES=15
+   SESSION_INACTIVITY_COUNTDOWN_SECONDS=60
    ```
+
+   These are server-side only. `next.config.ts` rewrites the browser's same-origin
+   `/v1/auth/*` and `/transactions-api/*` calls to the two base URLs, which are fixed
+   at build time. The two session settings are read at request time (a restart applies
+   them): minutes with no activity before automatic sign-out, and how many seconds the
+   idle warning counts down before it. Missing or invalid values use the defaults shown.
 
 3. **Run development server**
    ```bash
