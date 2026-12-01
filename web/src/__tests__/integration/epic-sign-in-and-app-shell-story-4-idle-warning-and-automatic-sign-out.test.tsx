@@ -12,15 +12,21 @@
  *
  * Component contract this test assumes:
  * - `IdleWarningDialog` exported from `@/components/session/IdleWarningDialog`
- * - props: `open: boolean`, `onStaySignedIn: () => void`, `onSignOut: () => void`
+ * - props: `open: boolean`, `onStaySignedIn: () => void`, `onSignOut: () => void`,
+ *   optional `countdownSeconds: number` (default 60)
  * - built on the Shadcn AlertDialog (role="alertdialog", titled by its heading)
+ *
+ * The idle timeout and countdown are server settings (brief note 19). Their parsing and
+ * the idle-vs-warning decision for non-default values are pure functions, tested here
+ * with explicit inputs and no timers (testing-policy § Time-dependent behaviour).
  */
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-// Import will fail until implemented (TDD red)
 import { IdleWarningDialog } from '@/components/session/IdleWarningDialog';
+import { parseSessionIdleSettings } from '@/lib/auth/session-idle-settings';
+import { sessionTimingStateAt } from '@/lib/auth/session-timing';
 
 const WARNING_TITLE = "You'll be signed out in 60 seconds";
 const WARNING_BODY =
@@ -58,5 +64,81 @@ describe('Idle sign-out warning dialog', () => {
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
     await user.tab({ shift: true });
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
+  });
+
+  // AC-1
+  it.each([
+    [30, "You'll be signed out in 30 seconds"],
+    [90, "You'll be signed out in 1 minute 30 seconds"],
+    [120, "You'll be signed out in 2 minutes"],
+  ])(
+    'with a %i-second countdown setting, the title reads "%s"',
+    async (countdownSeconds, expectedTitle) => {
+      render(
+        <IdleWarningDialog
+          open
+          countdownSeconds={countdownSeconds}
+          onStaySignedIn={vi.fn()}
+          onSignOut={vi.fn()}
+        />,
+      );
+
+      expect(
+        await screen.findByRole('alertdialog', { name: expectedTitle }),
+      ).toBeInTheDocument();
+    },
+  );
+});
+
+describe('Idle timing settings', () => {
+  const MINUTE_MS = 60 * 1000;
+
+  // AC-2, AC-5
+  it('uses valid settings and falls back to 15 minutes / 60 seconds when a value is missing or invalid', () => {
+    expect(parseSessionIdleSettings('5', '30')).toEqual({
+      idleTimeoutMinutes: 5,
+      inactivityCountdownSeconds: 30,
+    });
+    expect(parseSessionIdleSettings(undefined, undefined)).toEqual({
+      idleTimeoutMinutes: 15,
+      inactivityCountdownSeconds: 60,
+    });
+    expect(parseSessionIdleSettings('ten', '0')).toEqual({
+      idleTimeoutMinutes: 15,
+      inactivityCountdownSeconds: 60,
+    });
+    expect(parseSessionIdleSettings('-5', '45')).toEqual({
+      idleTimeoutMinutes: 15,
+      inactivityCountdownSeconds: 45,
+    });
+  });
+
+  // AC-2, AC-5
+  it('falls back to both defaults when the countdown is not shorter than the timeout', () => {
+    expect(parseSessionIdleSettings('2', '120')).toEqual({
+      idleTimeoutMinutes: 15,
+      inactivityCountdownSeconds: 60,
+    });
+  });
+
+  // AC-2, AC-5
+  it('opens the warning one countdown before the configured timeout, then signs out at the timeout', () => {
+    const idleSettings = {
+      idleTimeoutMinutes: 5,
+      inactivityCountdownSeconds: 30,
+    };
+    const signedInAt = 0;
+    const lastActivityAt = 0;
+    const stateAfter = (idleMs: number) =>
+      sessionTimingStateAt(idleMs, signedInAt, lastActivityAt, idleSettings);
+
+    expect(stateAfter(4 * MINUTE_MS + 29_000)).toEqual({ status: 'active' });
+    expect(stateAfter(4 * MINUTE_MS + 30_000)).toEqual({
+      status: 'idle-warning',
+    });
+    expect(stateAfter(5 * MINUTE_MS)).toEqual({
+      status: 'expired',
+      reason: 'inactive',
+    });
   });
 });

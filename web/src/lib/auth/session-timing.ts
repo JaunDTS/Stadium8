@@ -1,15 +1,23 @@
-const MINUTE_MS = 60 * 1000;
+const SECOND_MS = 1000;
+const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 
-/** Idle time after which the session ends (R10). */
-export const IDLE_SIGN_OUT_AFTER_MS = 15 * MINUTE_MS;
+/**
+ * The idle limits (R10, R11, BR8; brief note 19). The server reads them from
+ * `SESSION_IDLE_TIMEOUT_MINUTES` / `SESSION_INACTIVITY_COUNTDOWN_SECONDS` and hands
+ * them to the browser; the warning opens `inactivityCountdownSeconds` before the timeout.
+ */
+export interface SessionIdleSettings {
+  /** Minutes with no activity before automatic sign-out. */
+  idleTimeoutMinutes: number;
+  /** How long the warning counts down before the idle sign-out. */
+  inactivityCountdownSeconds: number;
+}
 
-/** How long before the idle sign-out the warning appears (R11). */
-export const IDLE_WARNING_LEAD_MS = 60 * 1000;
-
-/** Idle time after which the "You'll be signed out in 60 seconds" warning appears (BR8). */
-export const IDLE_WARNING_AFTER_MS =
-  IDLE_SIGN_OUT_AFTER_MS - IDLE_WARNING_LEAD_MS;
+export const DEFAULT_SESSION_IDLE_SETTINGS: SessionIdleSettings = {
+  idleTimeoutMinutes: 15,
+  inactivityCountdownSeconds: 60,
+};
 
 /** Time after sign-in at which the session ends whatever the user is doing (R12, BR9). */
 export const ABSOLUTE_SIGN_OUT_AFTER_MS = 8 * HOUR_MS;
@@ -88,14 +96,18 @@ export function sessionTimingStateAt(
   now: number,
   signedInAt: number,
   lastActivityAt: number,
+  idleSettings: SessionIdleSettings = DEFAULT_SESSION_IDLE_SETTINGS,
 ): SessionTimingState {
   if (now - signedInAt >= ABSOLUTE_SIGN_OUT_AFTER_MS) {
     return { status: 'expired', reason: 'time-limit' };
   }
+  const idleSignOutAfterMs = idleSettings.idleTimeoutMinutes * MINUTE_MS;
+  const idleWarningAfterMs =
+    idleSignOutAfterMs - idleSettings.inactivityCountdownSeconds * SECOND_MS;
   const idleFor = now - lastActivityAt;
-  if (idleFor >= IDLE_SIGN_OUT_AFTER_MS) {
+  if (idleFor >= idleSignOutAfterMs) {
     return { status: 'expired', reason: 'inactive' };
   }
-  if (idleFor >= IDLE_WARNING_AFTER_MS) return { status: 'idle-warning' };
+  if (idleFor >= idleWarningAfterMs) return { status: 'idle-warning' };
   return { status: 'active' };
 }

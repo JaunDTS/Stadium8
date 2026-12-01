@@ -53,6 +53,10 @@ ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Idle sign-out settings are read at request time, not build time, so set them
+# when starting the container (`docker run -e SESSION_IDLE_TIMEOUT_MINUTES=...
+# -e SESSION_INACTIVITY_COUNTDOWN_SECONDS=...`); no rebuild needed. Defaults: 15 and 60.
+
 COPY --from=builder --chown=node:node /app/public ./public
 
 RUN mkdir .next && chown node:node .next

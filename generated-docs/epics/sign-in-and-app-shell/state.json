@@ -22,33 +22,35 @@
       "Check the idle warning's Sign out button: it takes you to the sign-in page with \"You have been signed out.\" The \"because you were inactive\" message appears only when you ignore the warning for 60 seconds.",
       "Check pressing Escape on the idle warning: it keeps you signed in, the same as clicking \"Stay signed in\".",
       "Check that while the idle warning is open, moving the mouse or typing does not dismiss it. You have to choose a button.",
-      "Check multiple tabs: the 8-hour limit is shared by all your open tabs, but each tab keeps its own idle clock, so an idle background tab can show the warning and sign you out of every tab."
+      "Check multiple tabs: the 8-hour limit is shared by all your open tabs, but each tab keeps its own idle clock, so an idle background tab can show the warning and sign you out of every tab.",
+      "Idle settings: if only one of SESSION_IDLE_TIMEOUT_MINUTES / SESSION_INACTIVITY_COUNTDOWN_SECONDS is missing or invalid, only that one falls back to its default (e.g. a 5-minute timeout with no countdown gives a 60-second warning). Both reset to 15 min / 60 s only when the countdown wouldn't be shorter than the timeout. Both must be whole numbers. Is that what you want?",
+      "Idle warning title for longer countdowns: \"You'll be signed out in 1 minute 30 seconds\" or \"…in 2 minutes\". Up to 60 it stays in seconds. Is that wording OK?"
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "EPIC-END",
+  "phase": "BUILD",
   "stories": {
     "1": {
       "storyId": "804cbd33-1562-427a-b201-7870817fa6fc",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed",
       "startedAt": "2026-12-01T12:48:47.137Z",
       "completedAt": "2026-12-01T13:00:50.833Z"
     },
     "2": {
       "storyId": "f149047c-8e63-4f9b-a2db-27d71068773f",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed",
       "startedAt": "2026-12-01T13:04:39.407Z",
       "completedAt": "2026-12-01T13:08:20.598Z"
     },
     "3": {
       "storyId": "0642a231-a01f-424f-9b0f-dc2aea6da232",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed-after-fix",
       "startedAt": "2026-12-01T13:08:57.739Z",
       "completedAt": "2026-12-01T13:14:07.938Z"
     },
@@ -57,9 +59,9 @@
       "status": "complete",
       "e2eStatus": "deferred",
       "startedAt": "2026-12-01T13:15:04.176Z",
-      "completedAt": "2026-12-01T13:22:53.991Z"
+      "completedAt": "2026-12-01T14:26:25.794Z"
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-01T13:40:47.084Z"
+  "lastUpdated": "2026-12-01T14:26:25.794Z"
 }

@@ -32,7 +32,7 @@ function setupEnvironment() {
       envCreated = true;
       log('✅ Created .env.local from .env.example');
     } else {
-      const basicEnv = `AUTH_API_BASE_URL=http://localhost:10010\nTRANSACTIONS_API_BASE_URL=http://localhost:10005/transactions-api\n`;
+      const basicEnv = `AUTH_API_BASE_URL=http://localhost:10010\nTRANSACTIONS_API_BASE_URL=http://localhost:10005/transactions-api\nSESSION_IDLE_TIMEOUT_MINUTES=15\nSESSION_INACTIVITY_COUNTDOWN_SECONDS=60\n`;
       fs.writeFileSync(ENV_LOCAL_PATH, basicEnv);
       envCreated = true;
       log('✅ Created .env.local');

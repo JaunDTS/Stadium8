@@ -31,3 +31,9 @@
 - Tier 2: The sign-in time is stored in the browser (localStorage) when sign-in succeeds, so every tab ends the session at the same 8-hour mark. It is cleared on sign-out. The idle clock stays per tab, as the brief planned.
 - Tier 2: The idle warning's "Sign out" button is an ordinary sign-out ("You have been signed out."). The inactivity message is only for an unanswered warning, and the 8-hour message only for the absolute limit.
 - Tier 2: This is the first story to use toasts, so the toast was restyled to the design (bottom-right, 360px, surface background with a severity stripe and icon, "Dismiss message", 6 s) and the old palette-colour debt cleared.
+
+## Story 4 — fix cycle from manual testing (configurable idle timings)
+
+- Your decision while testing: the idle timeout and the warning's countdown are server settings, SESSION_IDLE_TIMEOUT_MINUTES (default 15) and SESSION_INACTIVITY_COUNTDOWN_SECONDS (default 60). They're read on each request, so a restart applies them without a rebuild. The 8-hour limit stays fixed. Recorded in brief note 19 and the design digest's Your Decisions.
+- Tier 2: The warning's title names the configured countdown: in seconds up to a minute, then minutes plus any leftover seconds ("1 minute 30 seconds").
+- Tier 2: A single bad setting falls back to its own default. Both reset only when the countdown wouldn't be shorter than the timeout.

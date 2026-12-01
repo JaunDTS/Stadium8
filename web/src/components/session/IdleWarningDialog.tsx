@@ -12,9 +12,34 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { DEFAULT_SESSION_IDLE_SETTINGS } from '@/lib/auth/session-timing';
+
+const SECONDS_PER_MINUTE = 60;
+
+function countOf(amount: number, unit: string): string {
+  return `${amount} ${unit}${amount === 1 ? '' : 's'}`;
+}
+
+/**
+ * The countdown in words: up to a minute in seconds (the design's "60 seconds"),
+ * longer in minutes plus any leftover seconds ("2 minutes", "1 minute 30 seconds").
+ */
+function countdownInWords(countdownSeconds: number): string {
+  if (countdownSeconds <= SECONDS_PER_MINUTE) {
+    return countOf(countdownSeconds, 'second');
+  }
+  const minutes = Math.floor(countdownSeconds / SECONDS_PER_MINUTE);
+  const leftoverSeconds = countdownSeconds % SECONDS_PER_MINUTE;
+  const minutesInWords = countOf(minutes, 'minute');
+  return leftoverSeconds === 0
+    ? minutesInWords
+    : `${minutesInWords} ${countOf(leftoverSeconds, 'second')}`;
+}
 
 interface IdleWarningDialogProps {
   open: boolean;
+  /** How long until the idle sign-out when the warning opens; defaults to 60. */
+  countdownSeconds?: number;
   onStaySignedIn: () => void;
   onSignOut: () => void;
   /** Retries a sign-out the service didn't confirm; defaults to `onSignOut`. */
@@ -30,6 +55,7 @@ interface IdleWarningDialogProps {
  */
 export function IdleWarningDialog({
   open,
+  countdownSeconds = DEFAULT_SESSION_IDLE_SETTINGS.inactivityCountdownSeconds,
   onStaySignedIn,
   onSignOut,
   onRetrySignOut = onSignOut,
@@ -54,7 +80,7 @@ export function IdleWarningDialog({
       >
         <AlertDialogHeader>
           <AlertDialogTitle>
-            You&apos;ll be signed out in 60 seconds
+            You&apos;ll be signed out in {countdownInWords(countdownSeconds)}
           </AlertDialogTitle>
           <AlertDialogDescription className="text-foreground">
             You&apos;ve been inactive for a while. Stay signed in to keep

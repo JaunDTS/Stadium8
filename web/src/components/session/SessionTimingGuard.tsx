@@ -7,7 +7,9 @@ import { useSignOut } from '@/components/app-shell/useSignOut';
 import { IdleWarningDialog } from '@/components/session/IdleWarningDialog';
 import { useToast } from '@/contexts/ToastContext';
 import {
+  DEFAULT_SESSION_IDLE_SETTINGS,
   SESSION_TIMING_CHECK_INTERVAL_MS,
+  type SessionIdleSettings,
   sessionTimingStateAt,
   signInTimeOrNow,
   USER_ACTIVITY_EVENTS,
@@ -19,13 +21,21 @@ const AUTOMATIC_SIGN_OUT_RETRY_MS = 10 * 1000;
 
 const STILL_SIGNED_IN_MESSAGE = 'You are still signed in.';
 
+interface SessionTimingGuardProps {
+  /** The idle timeout and warning countdown; defaults to 15 minutes and 60 seconds. */
+  idleSettings?: SessionIdleSettings;
+}
+
 /**
  * Enforces the session time limits in the browser (BR8, BR9). This tab's idle clock
- * restarts on pointer, keyboard, scroll and touch input; after 14 idle minutes the
- * warning opens, and while it is open only its own buttons count. At 15 idle minutes,
- * or 8 hours after sign-in whatever the user is doing, the shared sign-out routine runs.
+ * restarts on pointer, keyboard, scroll and touch input; the warning opens one countdown
+ * before the idle timeout, and while it is open only its own buttons count. At the idle
+ * timeout, or 8 hours after sign-in whatever the user is doing, the shared sign-out
+ * routine runs.
  */
-export function SessionTimingGuard() {
+export function SessionTimingGuard({
+  idleSettings = DEFAULT_SESSION_IDLE_SETTINGS,
+}: SessionTimingGuardProps) {
   const { showToast } = useToast();
   const { signOut, isSigningOut, signOutFailed, dismissSignOutFailure } =
     useSignOut();
@@ -53,6 +63,7 @@ export function SessionTimingGuard() {
       now,
       signInTimeOrNow(),
       lastActivityAtRef.current ?? now,
+      idleSettings,
     );
 
     if (timingState.status === 'expired') {
@@ -115,6 +126,7 @@ export function SessionTimingGuard() {
     <>
       <IdleWarningDialog
         open={isWarningOpen}
+        countdownSeconds={idleSettings.inactivityCountdownSeconds}
         onStaySignedIn={staySignedIn}
         onSignOut={() => signOutFor('user')}
         onRetrySignOut={() => signOutFor(signOutReason)}
