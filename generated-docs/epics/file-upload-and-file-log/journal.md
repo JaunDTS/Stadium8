@@ -19,3 +19,8 @@
 - Uploading looks up the back-end's single active file setting at the moment you press Upload. If there's no active setting, or more than one, or it's missing its ID or name, the upload alert says so and asks you to contact your system administrator; the app never guesses.
 - The inline alert now has success, warning and info styles next to the existing error style, each with a tinted fill token in globals.css, so later screens can reuse them.
 - A 401 from the settings lookup or the upload sends the user to sign-in with the 'session ended' notice, closing the upload part of the cross-epic 401 debt.
+
+## Story 3: File details panel with processing steps
+
+- File Importers can click a file name to open its File details beside the log: name, status, process date, records, last activity and a sortable, paged Processing steps table. A step still running shows '—' for End. Approvers still see plain file names and no panel.
+- The Files screen loads the file log in one place and shares it between the log table and the details panel; a just-uploaded file opens in File details as soon as the refreshed log includes it.

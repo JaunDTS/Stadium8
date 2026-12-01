@@ -16,8 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useApiData } from '@/hooks/useApiData';
-import { getFileLogs } from '@/lib/api/endpoints';
+import type { ApiDataState } from '@/hooks/useApiData';
 import { isAPIError } from '@/lib/api/error-messages';
 import { fileStatusIntentOf } from '@/lib/files/file-status';
 import { formatDateTime, parseBackendDateTime } from '@/lib/format/date-time';
@@ -28,12 +27,12 @@ import {
   type SortValue,
 } from '@/lib/list/sorting';
 import { cn } from '@/lib/utils';
-import type { FileLog as FileLogEntry } from '@/types/api-generated';
+import type {
+  FileLog as FileLogEntry,
+  FileLogList,
+} from '@/types/api-generated';
 
 const FILE_NOUN: CountNoun = { singular: 'file', plural: 'files' };
-
-/** The file log call asks for active files only (`IsActive` is a required string query value). */
-const ACTIVE_FILES = 'Yes';
 
 const NO_FILES: readonly FileLogEntry[] = [];
 
@@ -67,10 +66,16 @@ const COLUMNS: {
 interface FileLogProps {
   /** The File Importer's log invites an upload when empty; the Approver's is read-only. */
   isFileImporter: boolean;
-  /** Changing it reloads the log and returns it to page 1 (e.g. after an upload). */
+  /** The `GET /v1/file-logs` load, owned by the screen (see `useFileLogs`). */
+  state: ApiDataState<FileLogList>;
+  /** "Try again" after a failed load. */
+  onRetry: () => void;
+  /** Changing it returns the log to page 1 (e.g. after an upload). */
   reloadKey?: number;
   /** The file whose row is highlighted and marked selected. */
   selectedFileId?: number;
+  /** Makes each file name a button that selects the file; omitted, names are plain text. */
+  onSelectFile?: (fileId: number) => void;
   /** Opens the file picker from the empty log's "Choose a file to upload"; omitted, no button shows. */
   onChooseFile?: () => void;
 }
@@ -81,15 +86,14 @@ interface FileLogProps {
  */
 export function FileLog({
   isFileImporter,
+  state,
+  onRetry,
   reloadKey = 0,
   selectedFileId,
+  onSelectFile,
   onChooseFile,
 }: FileLogProps) {
   const headingId = useId();
-  const { state, reload } = useApiData(
-    () => getFileLogs(ACTIVE_FILES),
-    reloadKey,
-  );
   const files =
     state.status === 'loaded' ? (state.data?.FileLog ?? NO_FILES) : NO_FILES;
   const listView = useListView({
@@ -130,7 +134,7 @@ export function FileLog({
           <AlertDescription>
             <p className="font-semibold">Couldn&apos;t load the file log.</p>
             {isAPIError(state.error) && <p>{state.error.message}</p>}
-            <Button variant="secondary" size="sm" onClick={reload}>
+            <Button variant="secondary" size="sm" onClick={onRetry}>
               Try again
             </Button>
           </AlertDescription>
@@ -181,6 +185,7 @@ export function FileLog({
               {listView.visibleRows.map((file, rowIndex) => {
                 const isSelected =
                   selectedFileId !== undefined && file.Id === selectedFileId;
+                const fileId = file.Id;
                 return (
                   <TableRow
                     key={file.Id ?? `row-${rowIndex}`}
@@ -197,7 +202,18 @@ export function FileLog({
                         isSelected && 'shadow-[inset_3px_0_0_0_var(--primary)]',
                       )}
                     >
-                      {file.CurrentFileName}
+                      {onSelectFile && fileId !== undefined ? (
+                        <Button
+                          type="button"
+                          variant="link"
+                          className="h-auto justify-start p-0 text-left whitespace-normal break-all"
+                          onClick={() => onSelectFile(fileId)}
+                        >
+                          {file.CurrentFileName}
+                        </Button>
+                      ) : (
+                        file.CurrentFileName
+                      )}
                     </TableCell>
                     <TableCell className="tabular-nums">
                       {formatDateTime(file.ProcessDate)}
