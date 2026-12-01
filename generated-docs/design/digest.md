@@ -58,6 +58,14 @@ orchestrator never has to create it and every reader can count on finding it.
   Overrides the prototype's plain in-panel tables; follows the design-system standard.
 - **All screens — dates show as "YYYY-MM-DD HH:mm", falling back to the back-end's text when a date can't be read** *(file-upload-and-file-log, 2026-12-01)*
   Answers the date half of "Date and type display formats"; transaction type display is still open.
+- **Reject confirmation — the "Rejection reason" box shows the hint text "Explain why these transactions are rejected"** *(transaction-approval, 2026-12-01)*
+  Overrides the design's empty (no-placeholder) text area; answers the open rejection-reason placeholder question.
+- **Transactions — the warning toast for a partly failed approve or reject stays until dismissed** *(transaction-approval, 2026-12-01)*
+  Overrides the prototype's 6-second auto-dismiss, following the design-system standard that warnings persist.
+- **Transactions — transaction types are shown exactly as the back-end sends them; dates follow the all-screens "YYYY-MM-DD HH:mm" decision above** *(transaction-approval, 2026-12-01)*
+  Answers the type half of "Date and type display formats" (not the prototype's raw "C"/"D").
+- **Transactions — a third "File name" filter sits beside Reference and Description** *(transaction-approval, 2026-12-01)*
+  Label "File name", placeholder "Filter by File name", clear label "Clear File name filter"; same matching as the other filters. Goes beyond the design, which has only Reference and Description.
 
 ---
 
