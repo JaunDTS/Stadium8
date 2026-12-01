@@ -37,3 +37,7 @@
 - Your decision while testing: the idle timeout and the warning's countdown are server settings, SESSION_IDLE_TIMEOUT_MINUTES (default 15) and SESSION_INACTIVITY_COUNTDOWN_SECONDS (default 60). They're read on each request, so a restart applies them without a rebuild. The 8-hour limit stays fixed. Recorded in brief note 19 and the design digest's Your Decisions.
 - Tier 2: The warning's title names the configured countdown: in seconds up to a minute, then minutes plus any leftover seconds ("1 minute 30 seconds").
 - Tier 2: A single bad setting falls back to its own default. Both reset only when the countdown wouldn't be shorter than the timeout.
+
+## Manual test
+
+- Passed on 2026-12-01 (All good).

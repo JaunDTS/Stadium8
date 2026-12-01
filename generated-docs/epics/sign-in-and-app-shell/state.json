@@ -27,12 +27,18 @@
       "Idle warning title for longer countdowns: \"You'll be signed out in 1 minute 30 seconds\" or \"…in 2 minutes\". Up to 60 it stays in seconds. Is that wording OK?",
       "If you sign out in another tab (or your session ends on the server), a tab that's already open keeps showing its screen until you do something that needs the server. Then it goes to sign-in. Is that OK for now?"
     ],
-    "manualTestResults": [],
+    "manualTestResults": [
+      {
+        "allPassed": true,
+        "at": "2026-12-01T14:41:57.941Z",
+        "note": "User answered All good"
+      }
+    ],
     "parkedDesignUpdate": false,
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "EPIC-END",
+  "phase": "COMPLETE-ON-BRANCH",
   "stories": {
     "1": {
       "storyId": "804cbd33-1562-427a-b201-7870817fa6fc",
@@ -58,11 +64,11 @@
     "4": {
       "storyId": "74ea58ad-c5ea-495f-9f72-f26b032c10dc",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed-after-fix",
       "startedAt": "2026-12-01T13:15:04.176Z",
       "completedAt": "2026-12-01T14:26:25.794Z"
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-01T14:33:43.409Z"
+  "lastUpdated": "2026-12-01T14:41:57.941Z"
 }
