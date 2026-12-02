@@ -28,44 +28,44 @@
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "EPIC-END",
+  "phase": "COMPLETE-ON-BRANCH",
   "stories": {
     "1": {
       "storyId": "a3cb7e6a-483c-4ff5-aef3-3a8a52942e0f",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed-after-fix",
       "startedAt": "2026-12-02T08:05:34.471Z",
       "completedAt": "2026-12-02T08:13:04.957Z"
     },
     "2": {
       "storyId": "beba61fb-74df-47e4-abf7-33d95f5cff42",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed",
       "startedAt": "2026-12-02T08:14:14.585Z",
       "completedAt": "2026-12-02T08:19:56.122Z"
     },
     "3": {
       "storyId": "bc048bf4-5bfd-403e-aef1-26119da1f3db",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed",
       "startedAt": "2026-12-02T08:20:53.660Z",
       "completedAt": "2026-12-02T08:28:20.528Z"
     },
     "4": {
       "storyId": "47f232e0-253b-40d6-aa9e-8bac0c63243a",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed",
       "startedAt": "2026-12-02T08:29:03.984Z",
       "completedAt": "2026-12-02T08:33:29.576Z"
     },
     "5": {
       "storyId": "a59333dd-bd5b-4bd6-8338-bd2f9e2a3441",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed",
       "startedAt": "2026-12-02T08:33:29.576Z",
       "completedAt": "2026-12-02T08:38:56.727Z"
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-02T08:50:05.788Z"
+  "lastUpdated": "2026-12-02T09:11:40.443Z"
 }

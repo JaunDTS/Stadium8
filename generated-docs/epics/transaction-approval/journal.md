@@ -45,3 +45,7 @@
 
 - The browser tests ran in the installed Google Chrome (your choice), because the bundled test browser could not be downloaded on this computer.
 - The filtering test failed because two sample-data sets were combined and some transactions ended up sharing the same Id, which the real system never does. The screen then showed leftover rows after filtering. We gave the sample data unique Ids. The app itself was fine, and the test still checks the same behaviour.
+
+## Manual test
+
+- Passed on 2026-12-02 (user confirmed all good).
