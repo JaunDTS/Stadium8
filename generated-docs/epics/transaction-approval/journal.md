@@ -18,3 +18,9 @@
 
 - Approvers can now tick undecided transactions on the Transactions screen. Approved and Rejected rows have a greyed-out checkbox that says they can't be decided again. The header checkbox ticks or clears every undecided row on the page.
 - The new selection bar says how many transactions are selected and has 'Clear selection' and the Approve / Reject buttons (greyed out until something is ticked). Ticks are kept through filter, sort and page changes. The bar and the selection logic are shared pieces, recorded in the architecture registry for the Transaction records epic.
+
+## Story 3: Approve transactions
+
+- Approvers can now approve their selection. A confirmation lists each transaction with its description and amount and opens with Cancel focused. Transactions are then approved one at a time with the Approver's name. Afterwards a results message and a toast show what happened, listing any transaction the back-end refused with its message, and the list refreshes.
+- The confirmation dialog, the step that applies the decision, and the results message are built as shared pieces for the reject story, and recorded in the architecture registry. The toast system gained a 'stays until dismissed' option for the partial-failure warning.
+- Updated the brief: the warning-toast persistence question is now marked settled (the warning stays until dismissed, per your decision).
