@@ -13,9 +13,9 @@
 
 ## Goal
 
-Approvers look up transaction records and their decision details without being able to change them, and export a selection to a CSV file.
+Approvers look up transaction records and their decision details without being able to change them, and export a selection, or the filtered list, to a CSV file.
 
-The Transaction records screen is a separate, view-only list of the transactions from all imported files. It has the same Reference and Description filters as the Transactions screen and shows each record's latest decision details (status, rejection reason, who changed it and when). The Approver can select one or many records, decided or not, and export them to a single CSV file. The screen has no approve or reject control (requirements G-07, F-16, F-17, UI-16, UI-23, UI-24).
+The Transaction records screen is a separate, view-only list of the transactions from all imported files. It has the same Reference and Description filters as the Transactions screen and shows each record's latest decision details (status, rejection reason, who changed it and when). The Approver can select one or many records, decided or not, and export them to a single CSV file. With nothing selected and a filter active, the Approver can instead export every record that matches the filters. The screen has no approve or reject control (requirements G-07, F-16, F-17, UI-16, UI-23, UI-24).
 
 ---
 
@@ -45,7 +45,7 @@ This epic adds no back-end entities. It reads the existing transaction list and 
 **CSV export row** (client-generated, from the design digest's CSV file format):
 
 - Header row, in this order: `Reference,TransactionDate,FileName,AccountNumber,Description,TransactionType,Currency,Amount,Status,UserNote,LastChangedUser,LastChangedDate`.
-- One row per selected record, in the list's current sort order.
+- One row per exported record (the selected records, or every record matching the filters when nothing is selected), in the list's current sort order.
 - Amount has two decimals and no thousands separator.
 - A value containing `"`, `,` or a line break is wrapped in double quotes, with each `"` doubled.
 - UTF-8 with a byte-order mark, CRLF line endings.
@@ -59,7 +59,8 @@ This epic adds no back-end entities. It reads the existing transaction list and 
 - **R2 — Records list empty and no-match messages:** When no record matches the filters, the active filters and a clear-all action are shown; when no records exist yet, the list says so. (requirements flow 'View transaction records' exception path; design digest — Transaction records)
 - **R3 — Scroll sideways to every column from anywhere in the list:** The screen widens to fit every column and the page itself scrolls horizontally, so every column is reachable at any vertical position. (requirements UI-23)
 - **R4 — Export selected records to one CSV file:** The user can select one or many records and export them to a single CSV file — one row per record, with columns Reference, TransactionDate, FileName, AccountNumber, Description, TransactionType, Currency, Amount, Status, UserNote, LastChangedUser, LastChangedDate. (requirements UI-24; §1.5 Scope; design digest CSV format)
-- **R5 — Export only once something is selected, and the list stays view-only:** The export action is unavailable until at least one record is selected; selecting records offers no approve or reject action. (requirements UI-24 acceptance criteria)
+- **R5 — Export only once something is selected or filtered, and the list stays view-only:** The export action is unavailable while no record is selected and no filter is active; selecting records offers no approve or reject action. (requirements UI-24 acceptance criteria; scope extended at the stories approval)
+- **R6 — Export the filtered list when nothing is selected:** When at least one filter is active and no record is selected, the user can export every record that matches the filters, across all pages, to a single CSV file in the same format as a selected export. (added at the stories approval)
 
 ---
 
@@ -70,12 +71,13 @@ This epic adds no back-end entities. It reads the existing transaction list and 
 - **BR3:** The Reference and Description filters are case-insensitive "contains" matches on the trimmed value. They apply as the user types. Changing a filter, the sort or the page size returns the list to page 1.
 - **BR4:** Sorting is on one column at a time. Every data column can be sorted, and the default sort is Date, descending. The first click on a column sorts ascending and the next click reverses it.
 - **BR5:** `[INFERRED]` The selection survives filtering and paging, as on the Transactions screen. The digest says the selection bar "matches" Transactions but doesn't restate this rule for this screen.
-- **BR6:** "Export to CSV" is disabled while nothing is selected and while an export is running. With a selection it reads "Export {N} to CSV". While the export runs it reads "Exporting…" with a spinner.
-- **BR7:** An export writes only the selected records, one row per record, in the list's current sort order, using the CSV format in § Data Model.
-- **BR8:** After a successful export, the selection is cleared and a toast shows "{N} transaction(s) exported to {filename}.". A failed export shows a toast starting "Export failed: " and keeps the selection.
+- **BR6:** The export button has three states. With one or more records selected it reads "Export {N} to CSV" (N = selected records), whatever the filters. With nothing selected and at least one filter (Reference or Description) holding a non-blank value, it reads "Export {N} filtered to CSV" (N = records matching the filters, across all pages). With nothing selected and no active filter it reads "Export to CSV" and is disabled. It is also disabled while an export is running, when it reads "Exporting…" with a spinner.
+- **BR7:** A selected export writes only the selected records, regardless of the filters. A filtered export (nothing selected, a filter active) writes every record matching the filters, across all pages. Either way, the file has one row per record, in the list's current sort order, using the CSV format and file name rule in § Data Model.
+- **BR8:** After a successful export, any selection is cleared and a toast shows "{N} transaction(s) exported to {filename}.". A failed export shows a toast starting "Export failed: " followed by the reason, and keeps the selection.
 - **BR9:** An empty decision cell (Rejection reason, Changed by, Changed on) shows "—" on screen.
 - **BR10:** Only the Approver can open Transaction records. A File Importer who opens its address sees the Permission denied screen: "You don't have access to Transaction records". (Pending confirmation, see Notes & Caveats.)
 - **BR11:** The pager stays visible even on a single page. It offers "Rows per page" 5 / 10 / 20 / 50 (default 20) and uses the noun "records".
+- **BR12:** While nothing is selected, the selection bar shows the hint "Select transactions, or filter the list, to export them to CSV."
 
 ---
 
@@ -103,6 +105,15 @@ This epic adds no back-end entities. It reads the existing transaction list and 
 1. The Approver opens Transaction records before any file has been imported successfully.
 2. The list shows "No transaction records yet." / "Records appear here once a file is imported successfully." The export button stays disabled.
 
+### W4 — Export the filtered list to CSV
+
+1. On Transaction records, with no row ticked, the Approver types in the Reference or Description filter.
+2. The button becomes "Export {N} filtered to CSV", where N is the number of records matching the filters across all pages.
+3. The Approver chooses "Export {N} filtered to CSV". The button shows "Exporting…".
+4. The browser saves `transaction-records-YYYYMMDD-HHMM.csv`, holding every matching record in the current sort order.
+5. A toast confirms "{N} transaction(s) exported to {filename}.".
+6. If the Approver ticks any row, the button switches back to "Export {N} to CSV" and exports only the ticked records (W2).
+
 ---
 
 ## Feature NFRs
@@ -117,7 +128,7 @@ This epic adds no back-end entities. It reads the existing transaction list and 
 ## Out of Scope
 
 - Approving, rejecting or editing any transaction from this screen. Decisions are made on the Transactions screen (epic `transaction-approval`).
-- Exporting without a selection (for example "export all" or "export filtered").
+- Exporting with no selection and no active filter (for example "export all").
 - Any export format other than CSV (Excel, PDF).
 - A server-side export endpoint.
 - Masking account numbers or restricting who can see payment descriptions (requirements §1.5, §6.6.4).
