@@ -42,3 +42,33 @@ export const createFailedUploadResponse = (
     ],
     ...overrides,
   });
+
+/**
+ * `POST /v1/transactions/approve` or `/reject` 200 body for one transaction the back-end
+ * decided. `Id` is the decided transaction. The API does not document `MessageType`
+ * values; `Success` / `Error` follow the upload samples.
+ */
+export const createDecisionResponse = (
+  overrides: Partial<DefaultResponse> = {},
+): DefaultResponse =>
+  createDefaultResponse({
+    Id: 1,
+    MessageType: 'Success',
+    Messages: ['Transaction updated'],
+    ...overrides,
+  });
+
+/**
+ * Approve / reject body for a transaction the back-end refused because another Approver
+ * decided it first (BR3). Unconfirmed whether it comes with a 500 or a 200 whose
+ * `MessageType` is `Error` — the app treats both as a failure for that transaction.
+ */
+export const createAlreadyProcessedResponse = (
+  overrides: Partial<DefaultResponse> = {},
+): DefaultResponse =>
+  createDefaultResponse({
+    Id: 1,
+    MessageType: 'Error',
+    Messages: ['Transaction already processed'],
+    ...overrides,
+  });

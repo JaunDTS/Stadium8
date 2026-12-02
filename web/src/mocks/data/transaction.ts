@@ -1,0 +1,195 @@
+import type {
+  TransactionRead,
+  TransactionReadList,
+} from '@/types/api-generated';
+
+/**
+ * Transaction lifecycle statuses (requirements §2.3): Imported → Approved / Rejected.
+ * Only Imported transactions can be decided; a decision is final (BR1).
+ */
+export const TRANSACTION_STATUS_IMPORTED = 'Imported';
+export const TRANSACTION_STATUS_APPROVED = 'Approved';
+export const TRANSACTION_STATUS_REJECTED = 'Rejected';
+
+/** The Approver's display name (FirstName + LastName from `userInfoFor('Approver')`). */
+export const APPROVER_DISPLAY_NAME = 'Sarah Naidoo';
+/** A second Approver, for decisions made by someone other than the signed-in user. */
+export const OTHER_APPROVER_DISPLAY_NAME = 'Thabo Khumalo';
+/** The File Importer's display name — the last change on a not-yet-decided transaction is its import. */
+export const IMPORTER_DISPLAY_NAME = 'John Doe';
+
+export const DEFAULT_REJECTION_REASON =
+  'Amount does not match supporting document';
+
+/**
+ * One `GET /v1/transactions` entry, shaped like the API spec's `TransactionRead`.
+ * Defaults to an undecided (Imported) debit from `documentation/transactions_2026-04-15.csv`
+ * (file log Id 1). Dates use the API's `'YYYY-MM-DD HH:mm:ss'` form and are shown as returned.
+ * `UserNote` is empty until a rejection records a reason.
+ */
+export const createTransaction = (
+  overrides: Partial<TransactionRead> = {},
+): TransactionRead => ({
+  Id: 1,
+  FileLogId: 1,
+  FileName: 'transactions_2026-04-15.csv',
+  Reference: 'TXN-20260415-0002',
+  TransactionDate: '2026-04-15 08:34:00',
+  AccountNumber: '1001-2034-5567',
+  Description: 'Woolworths Sandton',
+  Amount: 487.32,
+  TransactionType: 'Debit',
+  Currency: 'ZAR',
+  Status: TRANSACTION_STATUS_IMPORTED,
+  UserNote: '',
+  LastChangedUser: IMPORTER_DISPLAY_NAME,
+  LastChangedDate: '2026-04-15 17:52:00',
+  ...overrides,
+});
+
+/** An Approved transaction: decided by `APPROVER_DISPLAY_NAME`, no reason recorded. */
+export const createApprovedTransaction = (
+  overrides: Partial<TransactionRead> = {},
+): TransactionRead =>
+  createTransaction({
+    Status: TRANSACTION_STATUS_APPROVED,
+    UserNote: '',
+    LastChangedUser: APPROVER_DISPLAY_NAME,
+    LastChangedDate: '2026-04-21 09:15:00',
+    ...overrides,
+  });
+
+/** A Rejected transaction: decided by `APPROVER_DISPLAY_NAME` with `DEFAULT_REJECTION_REASON`. */
+export const createRejectedTransaction = (
+  overrides: Partial<TransactionRead> = {},
+): TransactionRead =>
+  createTransaction({
+    Status: TRANSACTION_STATUS_REJECTED,
+    UserNote: DEFAULT_REJECTION_REASON,
+    LastChangedUser: APPROVER_DISPLAY_NAME,
+    LastChangedDate: '2026-04-21 09:20:00',
+    ...overrides,
+  });
+
+/**
+ * Eight transactions from three files (file log Ids 6, 5 and 1 in `file-log.ts`), newest
+ * TransactionDate first (the list's default sort). Every Reference, Description, Amount
+ * and date is distinct so filtering or sorting on any column gives one checkable result.
+ * Statuses: Imported ×5 (Ids 8, 7, 5, 3, 1), Approved ×2 (Ids 6, 2), Rejected ×1 (Id 4).
+ * Approved Id 2 was decided by `OTHER_APPROVER_DISPLAY_NAME`. Includes a credit, an amount
+ * over 1 000 (thousands separator) and a non-ZAR currency.
+ */
+export const createMixedTransactions = (): TransactionRead[] => [
+  createTransaction({
+    Id: 8,
+    FileLogId: 6,
+    FileName: 'transactions_2026-04-20.csv',
+    Reference: 'TXN-20260420-0003',
+    TransactionDate: '2026-04-20 09:48:00',
+    AccountNumber: '1001-2034-5567',
+    Description: 'Checkers Rosebank groceries',
+    Amount: 912.45,
+    LastChangedDate: '2026-04-20 10:31:00',
+  }),
+  createTransaction({
+    Id: 7,
+    FileLogId: 6,
+    FileName: 'transactions_2026-04-20.csv',
+    Reference: 'TXN-20260420-0001',
+    TransactionDate: '2026-04-20 08:05:00',
+    AccountNumber: '2002-8841-0093',
+    Description: 'Consulting fee - Acme Ltd',
+    Amount: 12500,
+    TransactionType: 'Credit',
+    Currency: 'USD',
+    LastChangedDate: '2026-04-20 10:31:00',
+  }),
+  createApprovedTransaction({
+    Id: 6,
+    FileLogId: 5,
+    FileName: 'transactions_2026-04-19.csv',
+    Reference: 'TXN-20260419-0004',
+    TransactionDate: '2026-04-19 14:22:00',
+    AccountNumber: '1001-2034-5567',
+    Description: 'City of Johannesburg rates',
+    Amount: 1834.6,
+  }),
+  createTransaction({
+    Id: 5,
+    FileLogId: 5,
+    FileName: 'transactions_2026-04-19.csv',
+    Reference: 'TXN-20260419-0002',
+    TransactionDate: '2026-04-19 07:58:00',
+    AccountNumber: '1001-2034-5567',
+    Description: 'Uber trip Sandton',
+    Amount: 142.8,
+    LastChangedDate: '2026-04-19 08:12:00',
+  }),
+  createRejectedTransaction({
+    Id: 4,
+    FileLogId: 5,
+    FileName: 'transactions_2026-04-19.csv',
+    Reference: 'TXN-20260419-0001',
+    TransactionDate: '2026-04-19 07:30:00',
+    AccountNumber: '1001-2034-5567',
+    Description: 'Duplicate debit order - gym',
+    Amount: 499,
+  }),
+  createTransaction({
+    Id: 3,
+    Reference: 'TXN-20260415-0005',
+    TransactionDate: '2026-04-15 10:15:00',
+    Description: 'Refund - Takealot order',
+    Amount: 1299.99,
+    TransactionType: 'Credit',
+  }),
+  createApprovedTransaction({
+    Id: 2,
+    Reference: 'TXN-20260415-0003',
+    TransactionDate: '2026-04-15 09:05:00',
+    Description: 'Engen Garage fuel',
+    Amount: 650,
+    LastChangedUser: OTHER_APPROVER_DISPLAY_NAME,
+    LastChangedDate: '2026-04-16 11:40:00',
+  }),
+  createTransaction({ Id: 1 }),
+];
+
+/**
+ * `count` undecided transactions from one file, newest first, each with a distinct
+ * Reference, Description, Amount and date — for paging (default page size 20) and the
+ * 50-row render budget. Ids run from `count` down to 1.
+ */
+export const createImportedTransactions = (count: number): TransactionRead[] =>
+  Array.from({ length: count }, (_unused, index) => {
+    const sequence = count - index;
+    const paddedSequence = String(sequence).padStart(4, '0');
+    const minutesPastStart = sequence * 7;
+    const hour = String(8 + Math.floor(minutesPastStart / 60)).padStart(2, '0');
+    const minute = String(minutesPastStart % 60).padStart(2, '0');
+    return createTransaction({
+      Id: sequence,
+      FileLogId: 2,
+      FileName: 'transactions_2026-04-16.csv',
+      Reference: `TXN-20260416-${paddedSequence}`,
+      TransactionDate: `2026-04-16 ${hour}:${minute}:00`,
+      Description: `Card purchase ${paddedSequence}`,
+      Amount: 100 + sequence + sequence / 100,
+      LastChangedDate: '2026-04-16 16:20:00',
+    });
+  });
+
+/** `GET /v1/transactions` body. Defaults to the mixed-status list; pass `[]` for the empty list. */
+export const createTransactionList = (
+  transactions: TransactionRead[] = createMixedTransactions(),
+): TransactionReadList => ({
+  Transactions: transactions,
+});
+
+/** Count of undecided transactions — what the "Transactions" nav badge shows. */
+export const countImportedTransactions = (
+  transactions: TransactionRead[],
+): number =>
+  transactions.filter(
+    (transaction) => transaction.Status === TRANSACTION_STATUS_IMPORTED,
+  ).length;

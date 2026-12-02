@@ -13,21 +13,54 @@
     "unverifiedAssumptions": [
       "Verify a transaction another Approver already decided is reported as not changed: the app assumes the back-end answers a refused decision with an error, or with a message marked as an error. If it instead answers it like a success, the app would tell you the transaction was approved or rejected when it wasn't.",
       "Verify you can tick undecided transactions and the menu count matches: the app assumes undecided transactions come back with the status 'Imported' (and decided ones as 'Approved' or 'Rejected'). If the back-end uses a different word, no row could be ticked and the count would never appear.",
-      "Verify the list holds every transaction: the app assumes a single request returns all transactions from every file. If the back-end only returns a first batch, some transactions would be missing from the list, the filters and the menu count."
+      "Verify the list holds every transaction: the app assumes a single request returns all transactions from every file. If the back-end only returns a first batch, some transactions would be missing from the list, the filters and the menu count.",
+      "Verify a successful approval or rejection shows as done: the app assumes the back-end answers a successful decision with a message that isn't marked as an error. If it marks successes differently, the app could report a decision that went through as failed.",
+      "After about 3 seconds of loading, the Transactions screen shows \"Still loading transactions…\". This wording wasn't designed; check it reads right to you.",
+      "Sorting by \"Last change\" orders decided transactions by when they were decided. Transactions still awaiting a decision always go to the bottom. Check this is the order you'd expect."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "READY-TO-BUILD",
+  "phase": "BUILD",
   "stories": {
-    "1": { "storyId": "a3cb7e6a-483c-4ff5-aef3-3a8a52942e0f", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
-    "2": { "storyId": "beba61fb-74df-47e4-abf7-33d95f5cff42", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
-    "3": { "storyId": "bc048bf4-5bfd-403e-aef1-26119da1f3db", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
-    "4": { "storyId": "47f232e0-253b-40d6-aa9e-8bac0c63243a", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
-    "5": { "storyId": "a59333dd-bd5b-4bd6-8338-bd2f9e2a3441", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null }
+    "1": {
+      "storyId": "a3cb7e6a-483c-4ff5-aef3-3a8a52942e0f",
+      "status": "complete",
+      "e2eStatus": "deferred",
+      "startedAt": "2026-12-02T08:05:34.471Z",
+      "completedAt": "2026-12-02T08:13:04.957Z"
+    },
+    "2": {
+      "storyId": "beba61fb-74df-47e4-abf7-33d95f5cff42",
+      "status": "pending",
+      "e2eStatus": "deferred",
+      "startedAt": null,
+      "completedAt": null
+    },
+    "3": {
+      "storyId": "bc048bf4-5bfd-403e-aef1-26119da1f3db",
+      "status": "pending",
+      "e2eStatus": "deferred",
+      "startedAt": null,
+      "completedAt": null
+    },
+    "4": {
+      "storyId": "47f232e0-253b-40d6-aa9e-8bac0c63243a",
+      "status": "pending",
+      "e2eStatus": "deferred",
+      "startedAt": null,
+      "completedAt": null
+    },
+    "5": {
+      "storyId": "a59333dd-bd5b-4bd6-8338-bd2f9e2a3441",
+      "status": "pending",
+      "e2eStatus": "deferred",
+      "startedAt": null,
+      "completedAt": null
+    }
   },
   "halt": null,
-  "lastUpdated": "2026-12-01T14:51:19.000Z"
+  "lastUpdated": "2026-12-02T08:13:04.957Z"
 }
