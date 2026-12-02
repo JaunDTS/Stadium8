@@ -50,19 +50,19 @@
     },
     "4": {
       "storyId": "47f232e0-253b-40d6-aa9e-8bac0c63243a",
-      "status": "pending",
+      "status": "complete",
       "e2eStatus": "deferred",
-      "startedAt": null,
-      "completedAt": null
+      "startedAt": "2026-12-02T08:29:03.984Z",
+      "completedAt": "2026-12-02T08:33:29.576Z"
     },
     "5": {
       "storyId": "a59333dd-bd5b-4bd6-8338-bd2f9e2a3441",
-      "status": "pending",
+      "status": "in-progress",
       "e2eStatus": "deferred",
-      "startedAt": null,
+      "startedAt": "2026-12-02T08:33:29.576Z",
       "completedAt": null
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-02T08:28:20.528Z"
+  "lastUpdated": "2026-12-02T08:33:29.576Z"
 }

@@ -24,3 +24,8 @@
 - Approvers can now approve their selection. A confirmation lists each transaction with its description and amount and opens with Cancel focused. Transactions are then approved one at a time with the Approver's name. Afterwards a results message and a toast show what happened, listing any transaction the back-end refused with its message, and the list refreshes.
 - The confirmation dialog, the step that applies the decision, and the results message are built as shared pieces for the reject story, and recorded in the architecture registry. The toast system gained a 'stays until dismissed' option for the partial-failure warning.
 - Updated the brief: the warning-toast persistence question is now marked settled (the warning stays until dismissed, per your decision).
+
+## Story 4: Reject transactions with a reason
+
+- Approvers can now reject their selection. 'Reject {N}' opens the same confirmation as approval, plus a required 'Rejection reason' box with the hint 'Explain why these transactions are rejected'. Leaving it empty shows 'Enter a rejection reason.', and confirming without a reason moves the cursor back to the box. Each transaction is then rejected one at a time with the same trimmed reason, and the results message and toast work the same as for approval.
+- The rejection-reason box is a shared piece and is recorded in the architecture registry. The Shadcn text area primitive was added.

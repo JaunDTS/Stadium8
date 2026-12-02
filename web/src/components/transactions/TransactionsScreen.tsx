@@ -15,6 +15,10 @@ import { useTextFilters } from '@/components/list/useTextFilters';
 import { DecisionConfirmDialog } from '@/components/transactions/DecisionConfirmDialog';
 import { DecisionResultsAlert } from '@/components/transactions/DecisionResultsAlert';
 import {
+  RejectionReasonField,
+  rejectionReasonErrorOf,
+} from '@/components/transactions/RejectionReasonField';
+import {
   TRANSACTIONS_DEFAULT_SORT,
   TRANSACTIONS_SORT_VALUE_OF,
   TransactionsTable,
@@ -23,11 +27,14 @@ import { useTransactionDecision } from '@/components/transactions/useTransaction
 import { useTransactions } from '@/components/transactions/useTransactions';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { approveTransaction } from '@/lib/api/endpoints';
+import { approveTransaction, rejectTransaction } from '@/lib/api/endpoints';
 import { isAPIError } from '@/lib/api/error-messages';
 import { displayNameOf } from '@/lib/auth/signed-in-user';
 import { countText, type CountNoun } from '@/lib/list/paging';
-import type { DecisionTarget } from '@/lib/transactions/transaction-decisions';
+import type {
+  DecisionKind,
+  DecisionTarget,
+} from '@/lib/transactions/transaction-decisions';
 import {
   filterTransactions,
   transactionFilterFields,
@@ -44,6 +51,28 @@ const TRANSACTION_NOUN: CountNoun = {
 const FILTER_FIELDS = transactionFilterFields({ includesFileName: true });
 
 type DecidableTransaction = TransactionRead & { Id: number };
+
+interface DecisionDialogCopy {
+  /** Starts the title and the confirm button, e.g. "Approve 2 transactions". */
+  verb: string;
+  explanation: string;
+  applyingLabel: string;
+}
+
+const DECISION_DIALOG_COPY: Record<DecisionKind, DecisionDialogCopy> = {
+  approve: {
+    verb: 'Approve',
+    explanation:
+      'Each transaction is approved individually. The decision is final and cannot be changed.',
+    applyingLabel: 'Approving…',
+  },
+  reject: {
+    verb: 'Reject',
+    explanation:
+      'Each transaction is rejected individually. The decision is final and cannot be changed.',
+    applyingLabel: 'Rejecting…',
+  },
+};
 
 function decisionTargetsOf(
   transactions: readonly DecidableTransaction[],
@@ -94,12 +123,18 @@ export function TransactionsScreen() {
     .map((transaction) => transaction.Id);
   const selectedCount = selectedTransactions.length;
 
-  // The transactions in the approval dialog, fixed when it opens so its content doesn't
-  // change while it is open or closing.
-  const [approvalTransactions, setApprovalTransactions] = useState<
+  // The decision and transactions in the confirmation dialog, fixed when it opens so its
+  // content doesn't change while it is open or closing.
+  const [dialogKind, setDialogKind] = useState<DecisionKind>('approve');
+  const [dialogTransactions, setDialogTransactions] = useState<
     DecidableTransaction[]
   >([]);
-  const [isApprovalOpen, setIsApprovalOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [rejectionReasonError, setRejectionReasonError] = useState<
+    string | null
+  >(null);
+  const rejectionReasonRef = useRef<HTMLTextAreaElement>(null);
   const resultsAlertRef = useRef<HTMLDivElement>(null);
   const closedByDecisionRef = useRef(false);
 
@@ -107,23 +142,50 @@ export function TransactionsScreen() {
   // re-read the list so the new statuses and last-change details show.
   const finishDecision = () => {
     closedByDecisionRef.current = true;
-    setIsApprovalOpen(false);
+    setIsDialogOpen(false);
     selection.clearSelection();
     refresh();
   };
 
   const decision = useTransactionDecision({ onFinished: finishDecision });
 
-  const openApproval = () => {
-    setApprovalTransactions(selectedTransactions);
-    setIsApprovalOpen(true);
+  const openDecisionDialog = (kind: DecisionKind) => {
+    setDialogKind(kind);
+    setDialogTransactions(selectedTransactions);
+    setRejectionReason('');
+    setRejectionReasonError(null);
+    setIsDialogOpen(true);
+  };
+
+  const changeRejectionReason = (reason: string) => {
+    setRejectionReason(reason);
+    // Once an error shows, it clears as soon as the reason is valid again.
+    if (rejectionReasonError !== null) {
+      setRejectionReasonError(rejectionReasonErrorOf(reason));
+    }
   };
 
   const confirmApproval = () => {
     void decision.applyDecision(
       'approve',
-      decisionTargetsOf(approvalTransactions),
+      decisionTargetsOf(dialogTransactions),
       (transactionId) => approveTransaction(transactionId, actingUserName),
+    );
+  };
+
+  const confirmRejection = () => {
+    const reasonError = rejectionReasonErrorOf(rejectionReason);
+    setRejectionReasonError(reasonError);
+    if (reasonError !== null) {
+      rejectionReasonRef.current?.focus();
+      return;
+    }
+    const rejectionBody = { UserNote: rejectionReason.trim() };
+    void decision.applyDecision(
+      'reject',
+      decisionTargetsOf(dialogTransactions),
+      (transactionId) =>
+        rejectTransaction(transactionId, rejectionBody, actingUserName),
     );
   };
 
@@ -137,7 +199,8 @@ export function TransactionsScreen() {
     resultsAlertRef.current.focus();
   };
 
-  const approvalCount = approvalTransactions.length;
+  const dialogCount = dialogTransactions.length;
+  const dialogCopy = DECISION_DIALOG_COPY[dialogKind];
 
   // Changing any filter returns the list to page 1.
   const changeFilter = (key: TransactionFilterKey, value: string) => {
@@ -180,11 +243,18 @@ export function TransactionsScreen() {
           nothingSelectedText="Select transactions to approve or reject them."
           onClearSelection={selection.clearSelection}
         >
-          <Button disabled={selectedCount === 0} onClick={openApproval}>
+          <Button
+            disabled={selectedCount === 0}
+            onClick={() => openDecisionDialog('approve')}
+          >
             <Check aria-hidden="true" />
             {selectedCount === 0 ? 'Approve' : `Approve ${selectedCount}`}
           </Button>
-          <Button variant="destructive" disabled={selectedCount === 0}>
+          <Button
+            variant="destructive"
+            disabled={selectedCount === 0}
+            onClick={() => openDecisionDialog('reject')}
+          >
             <X aria-hidden="true" />
             {selectedCount === 0 ? 'Reject' : `Reject ${selectedCount}`}
           </Button>
@@ -200,17 +270,32 @@ export function TransactionsScreen() {
       )}
 
       <DecisionConfirmDialog
-        open={isApprovalOpen}
-        title={`Approve ${approvalCount} selected ${transactionNounFor(approvalCount)}?`}
-        explanation="Each transaction is approved individually. The decision is final and cannot be changed."
-        transactions={approvalTransactions}
-        confirmLabel={`Approve ${countText(approvalCount, TRANSACTION_NOUN)}`}
-        applyingLabel="Approving…"
+        open={isDialogOpen}
+        title={`${dialogCopy.verb} ${dialogCount} selected ${transactionNounFor(dialogCount)}?`}
+        explanation={dialogCopy.explanation}
+        transactions={dialogTransactions}
+        confirmLabel={`${dialogCopy.verb} ${countText(dialogCount, TRANSACTION_NOUN)}`}
+        applyingLabel={dialogCopy.applyingLabel}
+        confirmVariant={dialogKind === 'reject' ? 'destructive' : 'default'}
         isApplying={decision.isApplying}
-        onCancel={() => setIsApprovalOpen(false)}
-        onConfirm={confirmApproval}
+        onCancel={() => setIsDialogOpen(false)}
+        onConfirm={dialogKind === 'reject' ? confirmRejection : confirmApproval}
         onCloseAutoFocus={focusResultsAfterDecision}
-      />
+      >
+        {dialogKind === 'reject' && (
+          <RejectionReasonField
+            ref={rejectionReasonRef}
+            value={rejectionReason}
+            transactionCount={dialogCount}
+            error={rejectionReasonError}
+            disabled={decision.isApplying}
+            onValueChange={changeRejectionReason}
+            onBlur={() =>
+              setRejectionReasonError(rejectionReasonErrorOf(rejectionReason))
+            }
+          />
+        )}
+      </DecisionConfirmDialog>
 
       <div className="space-y-3">
         {state.status === 'loading' && (
