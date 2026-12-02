@@ -15,3 +15,7 @@
 - Fixed a test mistake: Story 2's 'no approve or reject button' check also matched the 'Rejection reason' column heading. It now looks for the whole words, like Story 1's check, so it still catches a real approve or reject button.
 - The whole test suite was timing out on a busy machine: page-level tests that take 1–3 seconds alone took over 5 seconds with every worker running. The per-test time limit is now 15 seconds.
 - E2E runs use the installed Google Chrome (user's request) instead of Playwright's bundled browser download.
+
+## Story 3: Export filtered records to CSV
+
+- The Transaction records export button now has a third state. With nothing ticked and a Reference or Description filter in use, it reads 'Export N filtered to CSV' and saves every matching record across all pages, in the order shown on screen. Ticking any record switches it back to exporting only the ticked ones.

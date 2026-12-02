@@ -51,7 +51,8 @@ const FILTER_FIELDS = transactionFilterFields({ includesFileName: false });
  * The Approver's view-only Transaction records screen (R1–R6): every transaction from
  * every file with its latest decision details, filtered by Reference and Description as
  * the user types, sorted (newest first by default) and paged in the browser. Any record
- * can be selected, whatever its status, and the selection exported to one CSV file. It
+ * can be selected, whatever its status, and the selection — or, with nothing selected
+ * and a filter active, every matching record — exported to one CSV file. It
  * offers no approve, reject or edit control (BR1), and the page itself scrolls sideways
  * to the table's last columns.
  */
@@ -95,17 +96,35 @@ export function TransactionRecordsScreen() {
       listView.sort.direction,
     );
 
-  // BR7, BR8: a selected export writes only the selected records, whatever the filters;
-  // success clears the selection, failure keeps it.
-  const exportSelectedRecords = async () => {
-    const exported = await csvExport.exportRecords(
-      inCurrentSortOrder(selectedTransactions),
-    );
-    if (exported) selection.clearSelection();
+  // BR6: a selection always takes precedence; with nothing selected, a non-blank filter
+  // that matches at least one record offers the filtered export instead.
+  const hasActiveFilter = filters.activeFilters.length > 0;
+  const matchingCount = matchingTransactions.length;
+  const exportsSelection = selectedCount > 0;
+  const exportsFilteredList =
+    !exportsSelection && hasActiveFilter && matchingCount > 0;
+
+  // BR7, BR8: a selected export writes only the selected records, whatever the filters,
+  // and success clears the selection (failure keeps it); a filtered export writes every
+  // record matching the filters, across all pages.
+  const exportRecords = async () => {
+    if (exportsSelection) {
+      const exported = await csvExport.exportRecords(
+        inCurrentSortOrder(selectedTransactions),
+      );
+      if (exported) selection.clearSelection();
+      return;
+    }
+    if (exportsFilteredList) {
+      await csvExport.exportRecords(inCurrentSortOrder(matchingTransactions));
+    }
   };
 
-  const exportButtonLabel =
-    selectedCount > 0 ? `Export ${selectedCount} to CSV` : 'Export to CSV';
+  const exportButtonLabel = exportsSelection
+    ? `Export ${selectedCount} to CSV`
+    : exportsFilteredList
+      ? `Export ${matchingCount} filtered to CSV`
+      : 'Export to CSV';
 
   // BR3: changing any filter returns the list to page 1.
   const changeFilter = (key: TransactionFilterKey, value: string) => {
@@ -153,8 +172,11 @@ export function TransactionRecordsScreen() {
         >
           <Button
             variant="secondary"
-            disabled={csvExport.isExporting || selectedCount === 0}
-            onClick={() => void exportSelectedRecords()}
+            disabled={
+              csvExport.isExporting ||
+              (!exportsSelection && !exportsFilteredList)
+            }
+            onClick={() => void exportRecords()}
           >
             {csvExport.isExporting ? (
               <>

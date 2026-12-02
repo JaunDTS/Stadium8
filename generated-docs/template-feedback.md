@@ -24,3 +24,9 @@
 - Workaround applied: set `testTimeout: 15_000` in `web/vitest.config.ts`, with a comment saying why.
 - Suggested fix: ship a wider `testTimeout` (or a capped `maxWorkers`) in the template's `vitest.config.ts`, since every screen test renders a whole page.
 - Affected: `web/vitest.config.ts`.
+
+## [template] Ad-hoc Playwright runs reuse a stale dev server whose CSS predates later token changes
+- Symptom: `(cd web && PLAYWRIGHT_CHANNEL=chrome npm run test:e2e -- <spec>)` failed the axe `color-contrast` check on the side-nav count pill (dark #212529 text on #305264). The dev server already listening on :3000 (reused because `reuseExistingServer` is on for local runs) served a stylesheet with no `--link-foreground` token and no `.text-link-foreground` rule, though `web/src/app/globals.css` defines both and the production build's CSS includes them. The same failure hit the earlier transaction-records specs, so it isn't tied to one story.
+- Workaround applied: none. The server on :3000 wasn't started by the agent, so it was left running. The epic-end run uses `E2E_PROD=1` against a fresh production build, which has the rule.
+- Suggested fix: for ad-hoc runs, don't reuse a dev server started before the latest source changes (or warn when one is reused), or clear `.next/dev` before starting `next dev`.
+- Affected: `web/playwright.config.ts` (`reuseExistingServer`), the Turbopack dev cache under `web/.next/dev`.
