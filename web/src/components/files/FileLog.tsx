@@ -79,6 +79,8 @@ interface FileLogProps {
   onSelectFile?: (fileId: number) => void;
   /** Opens the file picker from the empty log's "Choose a file to upload"; omitted, no button shows. */
   onChooseFile?: () => void;
+  /** An upload is running, so "Choose a file to upload" is disabled like the card's "Choose file". */
+  isUploading?: boolean;
 }
 
 /**
@@ -93,6 +95,7 @@ export function FileLog({
   selectedFileId,
   onSelectFile,
   onChooseFile,
+  isUploading = false,
 }: FileLogProps) {
   const headingId = useId();
   const files = state.status === 'loaded' ? state.data : NO_FILES;
@@ -155,7 +158,11 @@ export function FileLog({
               : 'Files appear here once a File Importer uploads them.'}
           </p>
           {onChooseFile && (
-            <Button className="mt-2" onClick={onChooseFile}>
+            <Button
+              className="mt-2"
+              disabled={isUploading}
+              onClick={onChooseFile}
+            >
               Choose a file to upload
             </Button>
           )}

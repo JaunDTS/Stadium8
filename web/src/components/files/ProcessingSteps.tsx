@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 import { CircleAlert } from 'lucide-react';
 
 import { ListPager } from '@/components/list/ListPager';
@@ -47,8 +47,8 @@ const SORT_VALUE_OF: Record<StepColumn, (step: FileProcessLog) => SortValue> = {
 };
 
 /**
- * The order the steps ran in (the back-end sends them newest first); steps that start
- * in the same millisecond keep the back-end's order.
+ * The order the steps ran in. The back-end sends them newest first, so they are listed
+ * oldest first before sorting: steps that start in the same millisecond then keep run order.
  */
 const IN_RUN_ORDER: SortState<StepColumn> = {
   column: 'start',
@@ -89,8 +89,12 @@ export function ProcessingSteps({
     fileId,
   );
   useRecheckWhile(isStillProcessing, refresh, { recheckWhenDone: true });
-  const steps =
+  const stepsNewestFirst =
     state.status === 'loaded' ? (state.data?.FileLog ?? NO_STEPS) : NO_STEPS;
+  const steps = useMemo(
+    () => [...stepsNewestFirst].reverse(),
+    [stepsNewestFirst],
+  );
   const listView = useListView({
     listId: 'processing-steps',
     rows: steps,

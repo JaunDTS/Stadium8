@@ -33,6 +33,9 @@ interface UploadCardProps {
   fileInputRef: RefObject<HTMLInputElement | null>;
   /** Called after the back-end accepts a file, with the new file log entry's Id. */
   onUploaded: (fileId: number | undefined) => void;
+  /** An upload is running; held by the screen so its other upload controls are disabled too. */
+  isUploading: boolean;
+  onUploadingChange: (isUploading: boolean) => void;
 }
 
 /**
@@ -40,11 +43,15 @@ interface UploadCardProps {
  * active file setting, and see the back-end's outcome in a dismissible alert (plus a
  * confirmation toast on success).
  */
-export function UploadCard({ fileInputRef, onUploaded }: UploadCardProps) {
+export function UploadCard({
+  fileInputRef,
+  onUploaded,
+  isUploading,
+  onUploadingChange,
+}: UploadCardProps) {
   const headingId = useId();
   const { showToast } = useToast();
   const [chosenFile, setChosenFile] = useState<File>();
-  const [isUploading, setIsUploading] = useState(false);
   const [uploadResult, setUploadResult] = useState<UploadResult>();
 
   const chooseFile = (event: ChangeEvent<HTMLInputElement>) => {
@@ -60,7 +67,7 @@ export function UploadCard({ fileInputRef, onUploaded }: UploadCardProps) {
   const upload = async () => {
     if (!chosenFile || isUploading) return;
     const fileName = chosenFile.name;
-    setIsUploading(true);
+    onUploadingChange(true);
     setUploadResult(undefined);
 
     const outcome = await uploadWithActiveFileSetting(chosenFile);
@@ -69,7 +76,7 @@ export function UploadCard({ fileInputRef, onUploaded }: UploadCardProps) {
       return;
     }
 
-    setIsUploading(false);
+    onUploadingChange(false);
     if (outcome.status === 'failed') {
       setUploadResult({
         succeeded: false,

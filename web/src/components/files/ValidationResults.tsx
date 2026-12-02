@@ -23,6 +23,7 @@ import {
   getValidationErrors,
 } from '@/lib/api/endpoints';
 import { isAPIError } from '@/lib/api/error-messages';
+import { isSessionEndedError } from '@/lib/auth/sign-out';
 import { fileStatusIntentOf } from '@/lib/files/file-status';
 import {
   columnsFromFailedRecords,
@@ -54,12 +55,22 @@ interface ValidationResultsData {
 async function loadValidationResults(
   fileId: number,
 ): Promise<ValidationResultsData> {
-  const [validationErrors, columnList] = await Promise.all([
+  const [errorsAnswer, columnsAnswer] = await Promise.allSettled([
     getValidationErrors(fileId),
     getValidationErrorColumns(fileId),
   ]);
-  const failedRecords = parseFailedRecords(validationErrors);
-  const definedColumns = visibleValidationColumns(columnList);
+  if (
+    errorsAnswer.status === 'rejected' ||
+    columnsAnswer.status === 'rejected'
+  ) {
+    // A 401 from either call wins, so the screen sends the user to sign-in.
+    const failures: unknown[] = [errorsAnswer, columnsAnswer].flatMap(
+      (answer) => (answer.status === 'rejected' ? [answer.reason] : []),
+    );
+    throw failures.find(isSessionEndedError) ?? failures[0];
+  }
+  const failedRecords = parseFailedRecords(errorsAnswer.value);
+  const definedColumns = visibleValidationColumns(columnsAnswer.value);
   return {
     failedRecords,
     columns:
@@ -97,6 +108,8 @@ interface ValidationResultsProps {
   recordCount: string | undefined;
   /** Opens the upload card's file picker for the rectified file (a new upload, BR4). */
   onUploadRectifiedFile: () => void;
+  /** An upload is running; the file picker can't open until it ends, so the button is disabled. */
+  isUploading: boolean;
 }
 
 /**
@@ -110,6 +123,7 @@ export function ValidationResults({
   fileStatus,
   recordCount,
   onUploadRectifiedFile,
+  isUploading,
 }: ValidationResultsProps) {
   const headingId = useId();
   const isImportSuccessful = fileStatusIntentOf(fileStatus) === 'success';
@@ -204,7 +218,7 @@ export function ValidationResults({
             columns={state.data.columns}
             failedRecords={state.data.failedRecords}
           />
-          <Button onClick={onUploadRectifiedFile}>
+          <Button disabled={isUploading} onClick={onUploadRectifiedFile}>
             <FileUp aria-hidden="true" />
             Upload rectified file
           </Button>

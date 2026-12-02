@@ -355,6 +355,45 @@ describe('Epic file-upload-and-file-log, Story 4: Validation results and uploadi
     ).not.toBeInTheDocument();
   });
 
+  // AC-4
+  it("disables 'Upload rectified file' while an upload runs, and enables it again once the upload ends", async () => {
+    let failUpload: () => void = () => undefined;
+    mockApiClient.mockImplementation((endpoint: string) =>
+      endpoint === '/v1/files/upload'
+        ? new Promise((_resolve, reject) => {
+            failUpload = () => reject(serverError(endpoint));
+          })
+        : Promise.reject(notFound(endpoint)),
+    );
+    const user = userEvent.setup();
+    renderFilesScreen();
+
+    await openFileDetails(user, FAILED_FILE_NAME);
+    expect(
+      await screen.findByRole('button', { name: 'Upload rectified file' }),
+    ).toBeEnabled();
+
+    await user.upload(
+      screen.getByLabelText('Choose file'),
+      new File(['Reference,Amount\n'], FAILED_FILE_NAME, { type: 'text/csv' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Upload' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Uploading…' }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Upload rectified file' }),
+    ).toBeDisabled();
+
+    failUpload();
+
+    expect(await screen.findByText('Upload failed')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Upload rectified file' }),
+    ).toBeEnabled();
+  });
+
   // AC-5
   it('shows an error with Try again when the column labels cannot be loaded, and Try again reloads the validation results', async () => {
     backend.columnLoadFailuresLeft = 1;

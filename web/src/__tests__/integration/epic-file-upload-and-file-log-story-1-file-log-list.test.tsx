@@ -37,7 +37,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 // Import based on Story Metadata Target File — will fail until implemented (TDD red)
 import FileLogPage from '@/app/(authenticated)/file-log/page';
@@ -87,6 +87,9 @@ vi.mock('next/navigation', () => ({
 }));
 
 const mockGet = get as ReturnType<typeof vi.fn>;
+
+/** "Every few seconds": one re-check of a still-processing file's log. */
+const RECHECK_WINDOW_MS = 5_000;
 
 const fileLogLoadFailure: APIError = {
   message: 'Internal Server Error: Something went wrong on the server',
@@ -173,6 +176,10 @@ const NEWEST_FIRST_FILE_NAMES = [
 describe('Epic file-upload-and-file-log, Story 1: File log list', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   // AC-1
@@ -380,6 +387,67 @@ describe('Epic file-upload-and-file-log, Story 1: File log list', () => {
     expect(
       screen.queryByRole('button', { name: /choose a file to upload/i }),
     ).not.toBeInTheDocument();
+  });
+
+  // AC-4
+  it('stays on the page it fell back to when a re-check shrinks the log, instead of jumping back once the log grows again', async () => {
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      toFake: [
+        'setTimeout',
+        'clearTimeout',
+        'setInterval',
+        'clearInterval',
+        'Date',
+      ],
+    });
+    // 25 files fill two pages of 20; the 6 mixed files (newest one Running) fit on one.
+    const olderFinishedFiles = Array.from({ length: 19 }, (_, index) => {
+      const day = 10 + index;
+      return createFileLog({
+        Id: 100 + index,
+        ProcessDate: `2026-03-${day} 09:00:00`,
+        CurrentFileName: `transactions_2026-03-${day}.csv`,
+      });
+    });
+    const twoPagesOfFiles = [
+      ...createMixedFileLogEntries(),
+      ...olderFinishedFiles,
+    ];
+    answerFileLogsWith(
+      { active: twoPagesOfFiles },
+      { active: createMixedFileLogEntries() },
+      { active: twoPagesOfFiles },
+    );
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    renderScreenAs(FILE_IMPORTER_ROLE_NAME, <FilesPage />);
+
+    const fileLog = within(
+      await screen.findByRole('region', { name: 'File log' }),
+    );
+    // Opening the Running file makes the screen re-check the log every few seconds.
+    await user.click(
+      await fileLog.findByRole('button', {
+        name: 'transactions_2026-04-20.csv',
+      }),
+    );
+    await user.click(fileLog.getByRole('button', { name: 'Next' }));
+    expect(fileLog.getByText('Page 2 of 2')).toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(RECHECK_WINDOW_MS);
+    await waitFor(() => {
+      expect(fileLog.getByText('Page 1 of 1')).toBeInTheDocument();
+    });
+
+    await vi.advanceTimersByTimeAsync(RECHECK_WINDOW_MS);
+    await waitFor(() => {
+      expect(fileLog.getByText('25 files')).toBeInTheDocument();
+    });
+    expect(fileLog.getByText('Page 1 of 2')).toBeInTheDocument();
+    expect(fileNamesInOrder(fileLog.getByRole('table'))[0]).toBe(
+      'transactions_2026-04-20.csv',
+    );
   });
 
   // AC-6

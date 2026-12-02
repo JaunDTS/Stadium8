@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { DEFAULT_PAGE_SIZE, pageCountFor, rowsOnPage } from '@/lib/list/paging';
 import {
@@ -79,8 +79,15 @@ export function useListView<Row, ColumnKey extends string>({
         ? storedSortFor(listId, Object.keys(sortValueOf) as ColumnKey[])
         : undefined) ?? defaultSort,
   );
+  // Counts the user's sort choices, so each one is remembered even when it repeats the last.
+  const [sortChoiceCount, setSortChoiceCount] = useState(0);
   const [requestedPage, setRequestedPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+
+  // Remembered after render, never during it: `resetSort` may be called while rendering.
+  useEffect(() => {
+    if (remembersSort && sortChoiceCount > 0) storeSort(listId, sort);
+  }, [listId, remembersSort, sort, sortChoiceCount]);
 
   const sortedRows = useMemo(
     () => sortRows(rows, sortValueOf[sort.column], sort.direction),
@@ -88,21 +95,23 @@ export function useListView<Row, ColumnKey extends string>({
   );
   const totalCount = sortedRows.length;
   const pageCount = pageCountFor(totalCount, pageSize);
-  // The list can shrink under the requested page (e.g. after a reload); show its last page.
+  // The list can shrink under the requested page (e.g. after a re-check); show its last
+  // page and keep it, so a later re-check that grows the list doesn't jump back. A
+  // momentarily empty list (a reload in flight) leaves the requested page alone.
+  if (totalCount > 0 && requestedPage > pageCount) {
+    setRequestedPage(pageCount);
+  }
   const page = Math.min(requestedPage, pageCount);
 
-  const sortBy = (column: ColumnKey) => {
-    const nextSort = nextSortState(sort, column);
+  const chooseSort = (nextSort: SortState<ColumnKey>) => {
     setSort(nextSort);
-    if (remembersSort) storeSort(listId, nextSort);
+    setSortChoiceCount((previousCount) => previousCount + 1);
     setRequestedPage(1);
   };
 
-  const resetSort = () => {
-    setSort(defaultSort);
-    if (remembersSort) storeSort(listId, defaultSort);
-    setRequestedPage(1);
-  };
+  const sortBy = (column: ColumnKey) => chooseSort(nextSortState(sort, column));
+
+  const resetSort = () => chooseSort(defaultSort);
 
   const changePageSize = (nextPageSize: number) => {
     setPageSize(nextPageSize);

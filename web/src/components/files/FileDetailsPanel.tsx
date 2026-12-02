@@ -32,6 +32,8 @@ interface FileDetailsPanelProps {
   onClose: () => void;
   /** Opens the upload card's file picker for a rectified file. */
   onUploadRectifiedFile: () => void;
+  /** An upload is running, so "Upload rectified file" is disabled until it ends. */
+  isUploading: boolean;
 }
 
 /**
@@ -44,6 +46,7 @@ export function FileDetailsPanel({
   file,
   onClose,
   onUploadRectifiedFile,
+  isUploading,
 }: FileDetailsPanelProps) {
   const eyebrowId = useId();
   const isStillProcessing = isStillProcessingStatus(file.CurrentStatus);
@@ -127,6 +130,7 @@ export function FileDetailsPanel({
           fileStatus={file.CurrentStatus}
           recordCount={file.RecordCount}
           onUploadRectifiedFile={onUploadRectifiedFile}
+          isUploading={isUploading}
         />
       </CardContent>
     </Card>

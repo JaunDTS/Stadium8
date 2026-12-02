@@ -44,6 +44,8 @@ export function FilesScreen() {
   const [selectedFileId, setSelectedFileId] = useState<number>();
   const [detailsWereClosed, setDetailsWereClosed] = useState(false);
   const [uploadCount, setUploadCount] = useState(0);
+  // Every control that opens the file picker is disabled while an upload runs.
+  const [isUploading, setIsUploading] = useState(false);
   const fileLogs = useFileLogs(uploadCount);
 
   const selectedFile = fileLogs.files.find(
@@ -93,7 +95,12 @@ export function FilesScreen() {
         <p className="text-muted-foreground">{copy.subtitle}</p>
       </div>
       {isFileImporter && (
-        <UploadCard fileInputRef={fileInputRef} onUploaded={showUploadedFile} />
+        <UploadCard
+          fileInputRef={fileInputRef}
+          onUploaded={showUploadedFile}
+          isUploading={isUploading}
+          onUploadingChange={setIsUploading}
+        />
       )}
       <div className="flex flex-wrap items-start gap-6">
         <div className="min-w-0 flex-[1_1_480px]">
@@ -105,6 +112,7 @@ export function FilesScreen() {
             selectedFileId={selectedFileId}
             onSelectFile={isFileImporter ? selectFile : undefined}
             onChooseFile={isFileImporter ? openFilePicker : undefined}
+            isUploading={isUploading}
           />
         </div>
         {showsDetailsColumn && (
@@ -115,6 +123,7 @@ export function FilesScreen() {
                 file={selectedFile}
                 onClose={closeDetails}
                 onUploadRectifiedFile={openFilePicker}
+                isUploading={isUploading}
               />
             ) : (
               <FileDetailsPlaceholder takeFocus={detailsWereClosed} />
