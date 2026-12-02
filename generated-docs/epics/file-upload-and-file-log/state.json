@@ -69,12 +69,12 @@
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "EPIC-END",
+  "phase": "MANUAL-TEST",
   "stories": {
     "1": {
       "storyId": "ce1a9763-4b23-40e6-a50f-ac876e9ff5b9",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed-after-fix",
       "startedAt": "2026-12-01T15:01:24.000Z",
       "completedAt": "2026-12-01T15:10:07.000Z"
     },
@@ -88,14 +88,14 @@
     "3": {
       "storyId": "a6cad61b-2de2-4304-b43d-70cf4c510b12",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed-after-fix",
       "startedAt": "2026-12-01T15:18:00.000Z",
       "completedAt": "2026-12-01T15:24:29.000Z"
     },
     "4": {
       "storyId": "7547166f-d76f-4045-9419-bd42ac7214a9",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed-after-fix",
       "startedAt": "2026-12-01T15:25:30.000Z",
       "completedAt": "2026-12-01T15:30:52.000Z"
     }
