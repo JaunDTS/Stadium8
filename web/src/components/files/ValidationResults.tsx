@@ -25,6 +25,7 @@ import {
 import { isAPIError } from '@/lib/api/error-messages';
 import { fileStatusIntentOf } from '@/lib/files/file-status';
 import {
+  columnsFromFailedRecords,
   displayTextOf,
   EMPTY_VALUE_TEXT,
   parseFailedRecords,
@@ -57,9 +58,14 @@ async function loadValidationResults(
     getValidationErrors(fileId),
     getValidationErrorColumns(fileId),
   ]);
+  const failedRecords = parseFailedRecords(validationErrors);
+  const definedColumns = visibleValidationColumns(columnList);
   return {
-    failedRecords: parseFailedRecords(validationErrors),
-    columns: visibleValidationColumns(columnList),
+    failedRecords,
+    columns:
+      definedColumns.length > 0
+        ? definedColumns
+        : columnsFromFailedRecords(failedRecords),
   };
 }
 
@@ -269,7 +275,7 @@ function FailedRecordsTable({
                 <SortableTableHead
                   key={column.name}
                   label={column.label}
-                  align={column.alignment === 'right' ? 'right' : 'left'}
+                  align={column.alignment}
                   activeDirection={
                     listView.sort.column === column.name
                       ? listView.sort.direction

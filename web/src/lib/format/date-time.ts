@@ -24,12 +24,14 @@ function zoneLessDateTimeOf(text: string): Date | undefined {
     Number(minutes),
     Number(seconds),
   );
-  // `Date` rolls impossible values over (month 13, 25:00); reject them instead.
+  // `Date` rolls impossible values over (month 13, 25:00); reject them instead. The hour
+  // isn't compared: a wall-clock time in a daylight-saving gap legitimately shifts by an
+  // hour, while an impossible hour (24+) already rolls the day over.
   const isRealDateTime =
     dateTime.getFullYear() === Number(year) &&
     dateTime.getMonth() === Number(month) - 1 &&
     dateTime.getDate() === Number(day) &&
-    dateTime.getHours() === Number(hours) &&
+    Number(hours) < 24 &&
     dateTime.getMinutes() === Number(minutes);
   return isRealDateTime ? dateTime : undefined;
 }

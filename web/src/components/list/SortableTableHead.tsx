@@ -12,7 +12,7 @@ interface SortableTableHeadProps {
   /** The column's direction when it is the active sort; `undefined` when another column sorts the list. */
   activeDirection: SortDirection | undefined;
   onSort: () => void;
-  align?: 'left' | 'right';
+  align?: 'left' | 'center' | 'right';
   className?: string;
 }
 
@@ -37,7 +37,11 @@ export function SortableTableHead({
   return (
     <TableHead
       aria-sort={activeDirection ?? 'none'}
-      className={cn(align === 'right' && 'text-right', className)}
+      className={cn(
+        align === 'right' && 'text-right',
+        align === 'center' && 'text-center',
+        className,
+      )}
     >
       <Button
         type="button"

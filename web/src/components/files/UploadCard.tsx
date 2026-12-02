@@ -50,7 +50,11 @@ export function UploadCard({ fileInputRef, onUploaded }: UploadCardProps) {
   const chooseFile = (event: ChangeEvent<HTMLInputElement>) => {
     // Cancelling the picker fires a change with no file; keep the earlier choice.
     const pickedFile = event.target.files?.[0];
-    if (pickedFile) setChosenFile(pickedFile);
+    if (!pickedFile) return;
+    setChosenFile(pickedFile);
+    // Clearing the input lets picking the same (e.g. just-rectified) file again fire a
+    // change, so the upload sends a fresh File rather than one modified since it was picked.
+    event.target.value = '';
   };
 
   const upload = async () => {

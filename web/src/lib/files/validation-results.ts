@@ -91,6 +91,31 @@ export function visibleValidationColumns(
   });
 }
 
+const RECORD_FLAG_FIELD = 'IsValid';
+
+/**
+ * Columns for failed records when the back-end defines no visible column: every field
+ * the records carry (except the `IsValid` flag), in the order they first appear, so a
+ * failed record is never shown as an empty row.
+ */
+export function columnsFromFailedRecords(
+  failedRecords: readonly FailedRecord[],
+): ValidationColumn[] {
+  const fieldNames = new Set<string>();
+  for (const record of failedRecords) {
+    for (const fieldName of Object.keys(record)) {
+      if (fieldName !== RECORD_FLAG_FIELD) fieldNames.add(fieldName);
+    }
+  }
+  return [...fieldNames].map((name) => ({
+    name,
+    label: name,
+    alignment: 'left',
+    isNumeric: false,
+    isInvalidReason: name.toLowerCase() === INVALID_REASON_COLUMN,
+  }));
+}
+
 /** A record's value as shown in its cell; an empty value reads "(empty)". */
 export function displayTextOf(value: FailedRecordValue | undefined): string {
   if (value === null || value === undefined) return EMPTY_VALUE_TEXT;
