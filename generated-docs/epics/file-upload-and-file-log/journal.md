@@ -45,3 +45,12 @@
 
 - Reported: against the real back-end, after a successful upload (green alert and toast shown) the new file wasn't listed in the file log until the page was refreshed.
 - Fixed (two likely causes, both addressed): the shared API client now asks for fresh data on every request instead of accepting a browser-cached copy; after an upload the Files screen quietly re-checks the file log every 2 s (up to 30 s) until the new file appears, then selects it.
+
+## Manual test — fix cycle 2 (contract correction from live back-end responses)
+
+- Reported: wrong statuses; processing steps looked wrong and their order differed between files; file-log Process date 2 hours behind; uploads renamed by the back-end; duplicate uploads not reported.
+- Real contract (user-pasted responses): statuses Running / Finished / Suspended / Faulted / Cancelled; ProcessDate is UTC without a zone marker; step times are local with milliseconds and arrive newest first; activity names can contain line breaks; duplicates are detected during processing and set inactive, which the active-only log hid.
+- User decisions: status meanings (Running amber + re-checked, Finished green, Suspended amber, Faulted red, Cancelled grey); list active and inactive files together with an 'Inactive' label. Both recorded in the design digest.
+- Mocks and tests corrected first, then the app: status map, UTC ProcessDate shown in local time, millisecond-precise step sorting, steps always open oldest first per file, one-line activity names, merged active + inactive file log.
+- Not app bugs (for the back-end team): the back-end stores each upload under its own CurrentFileName regardless of the FileName sent, and catches duplicates only during processing (ValidateFileDuplicate), not in the upload reply.
+- The quality gate's auto-fix bumped two dev-only packages in the lockfile (cross-spawn 7.0.6 → 7.1.2, ws 8.21.0 → 8.23.1).

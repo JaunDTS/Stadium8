@@ -26,7 +26,7 @@ Replaces the Files and File log placeholders from the sign-in-and-app-shell epic
 ## Acceptance criteria
 
 - **AC-1** (vitest): A File Importer sees the page titled 'Files' and an Approver sees 'File log'. Each lists every file with its file name, process date, record count and status, newest process date first, with a '{N} file(s)' count.
-- **AC-2** (vitest): Each file's status shows as a text label, worded exactly as the back-end returns it. 'Import successful' is coloured as success, 'Validation failed' as error, 'Validating' as warning, and any other value is neutral.
+- **AC-2** (vitest): Each file's status shows as a text label, worded exactly as the back-end returns it. 'Finished' is coloured as success, 'Faulted' as error, 'Running' and 'Suspended' as warning, 'Cancelled' and any other value as neutral. Active and inactive files are listed together (an inactive file carries an 'Inactive' label), and Process date (UTC from the back-end) shows in local time.
 - **AC-3** (playwright): Clicking a column heading sorts by it ascending, and clicking again sorts descending. The active column shows its direction, only one column sorts at a time, and changing the sort returns to page 1.
 - **AC-4** (playwright): The pager shows '{from}–{to} of {count} files', 'Rows per page' (5, 10, 20, 50; default 20), Previous / Next and 'Page {p} of {pages}'. It stays visible even when one page holds every file, and changing rows per page returns to page 1.
 - **AC-5** (vitest): With no files, the log shows 'No files uploaded yet.'. The File Importer also sees 'Upload a transactions file to start.', and the Approver sees 'Files appear here once a File Importer uploads them.' with no action button.

@@ -1,27 +1,32 @@
 import type { StatusIntent } from '@/components/status/StatusBadge';
 
 /**
- * The colour intent of each known file status (design samples). The back-end doesn't
- * enumerate `CurrentStatus` (BR7), so any other value is neutral and still shown as sent.
+ * The colour intent of each file status the back-end returns. Any other value is
+ * neutral and still shown as sent (BR7).
  */
 const FILE_STATUS_INTENTS = new Map<string, StatusIntent>([
-  ['import successful', 'success'],
-  ['validation failed', 'error'],
-  ['validating', 'warning'],
+  ['finished', 'success'],
+  ['faulted', 'error'],
+  ['running', 'warning'],
+  ['suspended', 'warning'],
+  ['cancelled', 'neutral'],
 ]);
 
-/** The status of a file the back-end is still validating (design sample "Validating"). */
-const VALIDATING_STATUS = 'validating';
+/** The status of a file the back-end is still processing. */
+const STILL_PROCESSING_STATUS = 'running';
 
-/** Whether the back-end is still validating the file, so its results can still change. */
-export function isValidatingStatus(status: string | null | undefined): boolean {
-  return status?.trim().toLowerCase() === VALIDATING_STATUS;
+const normalisedStatus = (status: string | null | undefined) =>
+  status?.trim().toLowerCase() ?? '';
+
+/** Whether the back-end is still processing the file, so its steps and results can still change. */
+export function isStillProcessingStatus(
+  status: string | null | undefined,
+): boolean {
+  return normalisedStatus(status) === STILL_PROCESSING_STATUS;
 }
 
 export function fileStatusIntentOf(
   status: string | null | undefined,
 ): StatusIntent {
-  return (
-    FILE_STATUS_INTENTS.get(status?.trim().toLowerCase() ?? '') ?? 'neutral'
-  );
+  return FILE_STATUS_INTENTS.get(normalisedStatus(status)) ?? 'neutral';
 }

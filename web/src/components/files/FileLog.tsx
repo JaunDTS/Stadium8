@@ -8,6 +8,7 @@ import { SortableTableHead } from '@/components/list/SortableTableHead';
 import { useListView } from '@/components/list/useListView';
 import { StatusBadge } from '@/components/status/StatusBadge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -18,8 +19,12 @@ import {
 } from '@/components/ui/table';
 import type { ApiDataState } from '@/hooks/useApiData';
 import { isAPIError } from '@/lib/api/error-messages';
+import type { ListedFile } from '@/lib/files/file-log-list';
 import { fileStatusIntentOf } from '@/lib/files/file-status';
-import { formatDateTime, parseBackendDateTime } from '@/lib/format/date-time';
+import {
+  formatUtcDateTime,
+  parseBackendUtcDateTime,
+} from '@/lib/format/date-time';
 import { countText, type CountNoun } from '@/lib/list/paging';
 import {
   numericSortValue,
@@ -27,24 +32,20 @@ import {
   type SortValue,
 } from '@/lib/list/sorting';
 import { cn } from '@/lib/utils';
-import type {
-  FileLog as FileLogEntry,
-  FileLogList,
-} from '@/types/api-generated';
 
 const FILE_NOUN: CountNoun = { singular: 'file', plural: 'files' };
 
-const NO_FILES: readonly FileLogEntry[] = [];
+const NO_FILES: readonly ListedFile[] = [];
 
 type FileLogColumn = 'fileName' | 'processDate' | 'records' | 'status';
 
-const SORT_VALUE_OF: Record<FileLogColumn, (file: FileLogEntry) => SortValue> =
-  {
-    fileName: (file) => file.CurrentFileName,
-    processDate: (file) => parseBackendDateTime(file.ProcessDate)?.getTime(),
-    records: (file) => numericSortValue(file.RecordCount),
-    status: (file) => file.CurrentStatus,
-  };
+const SORT_VALUE_OF: Record<FileLogColumn, (file: ListedFile) => SortValue> = {
+  fileName: (file) => file.CurrentFileName,
+  // `ProcessDate` is UTC, so files sort by the instant they were processed.
+  processDate: (file) => parseBackendUtcDateTime(file.ProcessDate)?.getTime(),
+  records: (file) => numericSortValue(file.RecordCount),
+  status: (file) => file.CurrentStatus,
+};
 
 /** BR10: newest process date first. */
 const NEWEST_FIRST: SortState<FileLogColumn> = {
@@ -66,8 +67,8 @@ const COLUMNS: {
 interface FileLogProps {
   /** The File Importer's log invites an upload when empty; the Approver's is read-only. */
   isFileImporter: boolean;
-  /** The `GET /v1/file-logs` load, owned by the screen (see `useFileLogs`). */
-  state: ApiDataState<FileLogList>;
+  /** The active and inactive files, loaded by the screen (see `useFileLogs`). */
+  state: ApiDataState<ListedFile[]>;
   /** "Try again" after a failed load. */
   onRetry: () => void;
   /** Changing it returns the log to its default sort on page 1 (e.g. after an upload). */
@@ -94,8 +95,7 @@ export function FileLog({
   onChooseFile,
 }: FileLogProps) {
   const headingId = useId();
-  const files =
-    state.status === 'loaded' ? (state.data?.FileLog ?? NO_FILES) : NO_FILES;
+  const files = state.status === 'loaded' ? state.data : NO_FILES;
   const listView = useListView({
     listId: 'file-log',
     rows: files,
@@ -217,17 +217,22 @@ export function FileLog({
                       )}
                     </TableCell>
                     <TableCell className="tabular-nums">
-                      {formatDateTime(file.ProcessDate)}
+                      {formatUtcDateTime(file.ProcessDate)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {file.RecordCount}
                     </TableCell>
                     <TableCell>
-                      <StatusBadge
-                        intent={fileStatusIntentOf(file.CurrentStatus)}
-                      >
-                        {file.CurrentStatus}
-                      </StatusBadge>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge
+                          intent={fileStatusIntentOf(file.CurrentStatus)}
+                        >
+                          {file.CurrentStatus}
+                        </StatusBadge>
+                        {file.isInactive && (
+                          <Badge variant="outline">Inactive</Badge>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 );

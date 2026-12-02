@@ -10,11 +10,11 @@
     ],
     "introducesSharedSurface": false,
     "unverifiedAssumptions": [
+      "Check every status shows the right colour: Running amber (and re-checked automatically), Finished green, Suspended amber, Faulted red, Cancelled grey.",
+      "Check the file log now lists all 7 of your uploads, with the duplicates marked Inactive, and that their status shows what the back-end decided.",
+      "Check the Process date in the file log now matches your local time (the same clock as the processing-step times).",
       "Upload a file and check it appears at the top of the file log and is selected within a few seconds, without refreshing the page (this is the issue you reported; the app now always asks for fresh data and re-checks for up to 30 seconds).",
-      "Verify the file statuses read and colour correctly: the app assumes the back-end uses the words 'Import successful', 'Validation failed' and 'Validating', and also uses 'Validating' to decide when to show 'Validation is in progress.'. If the back-end uses other words, every status shows as a plain grey label and a still-validating file may wrongly show 'All records passed validation.'.",
-      "Verify a duplicate upload is reported as a failure: the app assumes a failed upload (including a duplicate file) comes back as an error and a successful one doesn't. If the back-end reports a duplicate as a normal reply with a warning inside it, the duplicate could look like a successful upload and show the success confirmation.",
       "Verify the Validation results table shows real columns and rows: the app builds the table from the back-end's column list and its failed-records text, which the API documentation only shows with unrelated sample data. If the real reply is shaped differently, the table could come up empty or with the wrong headings even though records failed.",
-      "Check the dates on screen look right: dates the back-end sends without a time zone are shown as its own clock time, and dates that carry a time zone are converted to your local time.",
       "When the file log can't load, the alert shows 'Couldn't load the file log.' with the technical reason underneath (for example 'Internal Server Error: Something went wrong on the server'). Should that technical line stay visible to staff?",
       "When your session has ended and you open a screen, the sign-in page says 'Your session has ended. Please sign in again.' Is that wording right?",
       "The chosen sort is remembered for the browser tab: it survives a page reload but not a new tab. Is that what 'kept for the session' should mean?",
@@ -23,11 +23,48 @@
       "An upload shows the green 'was uploaded' message whenever the back-end answers OK, even if its reply type says 'Warning'. If a file with some failing records comes back OK, check a green message is what you expect.",
       "Processing steps are listed in the order they started, earliest first. Check that matches a real file's steps.",
       "A file with no processing steps yet shows 'No processing steps recorded yet.' (the design gives no wording). Check that reads right.",
-      "A finished file with no failed records shows 'All records passed validation.' only when its status is 'Import successful'. Any other status (for example 'Validation failed' with nothing listed) shows 'No failed records were reported for this file.' instead. Check those messages read right for the statuses your back-end uses.",
       "After clicking 'Upload rectified file' and choosing a file, you still press 'Upload' in the upload card at the top of the screen. Is that two-step flow acceptable, rather than uploading straight away?",
-      "The failure reason shows bold in red only for the column the back-end names 'InvalidReason'. Check the real column list uses that name."
+      "The failure reason shows bold in red only for the column the back-end names 'InvalidReason'. Check the real column list uses that name.",
+      "A finished file with no failed records shows 'All records passed validation.' only when it is Finished; Suspended, Faulted or Cancelled with none listed shows 'No failed records were reported for this file.' and is not re-checked. Check those messages read right.",
+      "If the back-end ever lists the same file as both active and inactive, the log shows it once, as active. Check that is right."
     ],
-    "manualTestResults": [],
+    "manualTestResults": [
+      {
+        "kind": "story",
+        "story": "Upload a transactions file and see the outcome",
+        "test": "After a successful upload, the new file is highlighted at the top of the file log",
+        "passed": true,
+        "comment": "Fixed in fix cycle 1"
+      },
+      {
+        "kind": "assumption",
+        "story": null,
+        "test": "Verify the file statuses read and colour correctly",
+        "passed": false,
+        "comment": "Real statuses are Running, Finished, Suspended, Faulted, Cancelled"
+      },
+      {
+        "kind": "assumption",
+        "story": null,
+        "test": "Check the dates on screen look right",
+        "passed": false,
+        "comment": "File log Process date 2 hours behind (UTC); step times correct"
+      },
+      {
+        "kind": "assumption",
+        "story": null,
+        "test": "Verify a duplicate upload is reported as a failure",
+        "passed": false,
+        "comment": "Duplicates accepted at upload; detected during processing and set inactive"
+      },
+      {
+        "kind": "story",
+        "story": "File details panel with processing steps",
+        "test": "Check the Processing steps table",
+        "passed": false,
+        "comment": "Steps looked wrong; order differed between files"
+      }
+    ],
     "parkedDesignUpdate": false,
     "designFingerprint": null,
     "designDecisions": []
@@ -37,28 +74,28 @@
     "1": {
       "storyId": "ce1a9763-4b23-40e6-a50f-ac876e9ff5b9",
       "status": "complete",
-      "e2eStatus": "passed",
+      "e2eStatus": "deferred",
       "startedAt": "2026-12-01T15:01:24.000Z",
       "completedAt": "2026-12-01T15:10:07.000Z"
     },
     "2": {
       "storyId": "0c533086-6351-494a-9df9-37822bad429b",
       "status": "complete",
-      "e2eStatus": "deferred",
+      "e2eStatus": "passed-after-fix",
       "startedAt": "2026-12-01T15:11:00.000Z",
       "completedAt": "2026-12-01T15:17:09.000Z"
     },
     "3": {
       "storyId": "a6cad61b-2de2-4304-b43d-70cf4c510b12",
       "status": "complete",
-      "e2eStatus": "passed-after-fix",
+      "e2eStatus": "deferred",
       "startedAt": "2026-12-01T15:18:00.000Z",
       "completedAt": "2026-12-01T15:24:29.000Z"
     },
     "4": {
       "storyId": "7547166f-d76f-4045-9419-bd42ac7214a9",
       "status": "complete",
-      "e2eStatus": "passed",
+      "e2eStatus": "deferred",
       "startedAt": "2026-12-01T15:25:30.000Z",
       "completedAt": "2026-12-01T15:30:52.000Z"
     }

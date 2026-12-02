@@ -18,8 +18,16 @@
  *   the file name as a level-2 heading, the status label, a "Close file details"
  *   button, and a Process date / Records / Last activity strip where each label is
  *   directly followed by its value ("—" when empty). Dates use "YYYY-MM-DD HH:mm".
+ * - The file's `ProcessDate` is UTC (no zone marker) and is shown in local time; the
+ *   steps' `StartDate` / `EndDate` are local wall-clock times with milliseconds and are
+ *   shown as-is. This file pins the time zone to Africa/Johannesburg (UTC+2).
+ * - An activity name with a line break ("Is Data\nValid?") is shown on one line with
+ *   a space ("Is Data Valid?") — in the steps table and as the Last activity.
  * - The steps table is a `table` named "Processing steps" (caption or
  *   aria-labelledby its heading) with columns Activity | Decision result | Start | End.
+ *   The back-end sends the steps newest first; the table shows them oldest first
+ *   (Start ascending, to the millisecond) for every file, and a sort the user picks on
+ *   one file is not carried to the next file opened.
  * - With no file selected the details column shows "Select a file" /
  *   "Its processing steps and validation results appear here."
  * - A failed steps load shows an alert inside the panel mentioning the processing
@@ -40,11 +48,10 @@ import { apiClient, get } from '@/lib/api/client';
 import { createUploadResponse } from '@/mocks/data/default-response';
 import {
   createFileLog,
-  createFileLogList,
+  createFileLogListFor,
   createMixedFileLogEntries,
-  FILE_STATUS_IMPORT_SUCCESSFUL,
-  FILE_STATUS_VALIDATING,
-  FILE_STATUS_VALIDATION_FAILED,
+  FILE_STATUS_FAULTED,
+  FILE_STATUS_RUNNING,
 } from '@/mocks/data/file-log';
 import {
   createFileProcessLogList,
@@ -91,20 +98,35 @@ const processStepsFailure: APIError = {
   endpoint: '/transactions-api/v1/file-process-logs/4',
 };
 
-const sampleStatusOf = (file: FileLog) => {
-  if (file.CurrentStatus === FILE_STATUS_VALIDATING) {
-    return FILE_STATUS_VALIDATING;
-  }
-  if (file.CurrentStatus === FILE_STATUS_VALIDATION_FAILED) {
-    return FILE_STATUS_VALIDATION_FAILED;
-  }
-  return FILE_STATUS_IMPORT_SUCCESSFUL;
-};
+// Process dates are UTC; pin the viewer's zone so the local-time display is deterministic.
+process.env.TZ = 'Africa/Johannesburg';
 
+/** That file's steps, newest first as the back-end sends them. */
 const processStepsFor = (file: FileLog): FileProcessLogList =>
   createFileProcessLogList(
-    createFileProcessSteps(sampleStatusOf(file), file.CurrentFileName),
+    createFileProcessSteps(file.CurrentStatus, file.CurrentFileName),
   );
+
+/** A finished file's steps in the order they ran — the table's default order. */
+const FINISHED_STEPS_OLDEST_FIRST = [
+  'Start',
+  'RegisterFile',
+  'ValidateFileDuplicate',
+  'Validation Passed?',
+  'Import',
+  'Transform',
+  'Validate',
+  'Is Data Valid?',
+  'Load',
+  'End',
+];
+
+/** The Activity cell text of each step row, top row first. */
+const activitiesInOrder = (stepsTable: HTMLElement) =>
+  within(stepsTable)
+    .getAllByRole('row')
+    .filter((row) => within(row).queryAllByRole('cell').length > 0)
+    .map((row) => within(row).getAllByRole('cell')[0].textContent?.trim());
 
 /**
  * Answers every GET the Files screen can make from the shared mock data. The
@@ -124,7 +146,7 @@ function mockBackend({
 
   mockGet.mockImplementation(async (endpoint: string, params?: QueryParams) => {
     if (endpoint === '/v1/file-logs') {
-      return createFileLogList(fileLogs);
+      return createFileLogListFor(params?.IsActive, fileLogs);
     }
     const processLogMatch = /^\/v1\/file-process-logs\/(\d+)$/.exec(endpoint);
     if (processLogMatch) {
@@ -140,7 +162,7 @@ function mockBackend({
     }
     if (endpoint === '/v1/files/validation-errors') {
       const file = fileWithId(params?.FileLogId);
-      return file?.CurrentStatus === FILE_STATUS_VALIDATION_FAILED
+      return file?.CurrentStatus === FILE_STATUS_FAULTED
         ? createValidationErrors()
         : createValidationErrors([]);
     }
@@ -181,6 +203,7 @@ const fileDetailsPanel = () =>
 describe('Epic file-upload-and-file-log, Story 3: File details panel with processing steps', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
   });
 
   // AC-1
@@ -190,7 +213,7 @@ describe('Epic file-upload-and-file-log, Story 3: File details panel with proces
       ProcessDate: '2026-04-21 09:15:00',
       CurrentFileName: 'transactions_2026-04-21.csv',
       RecordCount: '14',
-      CurrentStatus: FILE_STATUS_VALIDATING,
+      CurrentStatus: FILE_STATUS_RUNNING,
       LastExecutedActivityName: '',
     });
     mockBackend({
@@ -218,10 +241,16 @@ describe('Epic file-upload-and-file-log, Story 3: File details panel with proces
         name: 'transactions_2026-04-18.csv',
       }),
     ).toBeInTheDocument();
-    expect(within(panel).getByText('Validation failed')).toBeInTheDocument();
-    expect(panel).toHaveTextContent(/Process date\s*2026-04-18 13:42/);
+    expect(
+      within(panel).getByText(FILE_STATUS_FAULTED, { exact: true }),
+    ).toBeInTheDocument();
+    // ProcessDate "2026-04-18 13:42:00" is UTC → 15:42 in Johannesburg (UTC+2).
+    expect(panel).toHaveTextContent(/Process date\s*2026-04-18 15:42/);
     expect(panel).toHaveTextContent(/Records\s*27/);
-    expect(panel).toHaveTextContent(/Last activity\s*Validate records/);
+    // LastExecutedActivityName "Is Data\nValid?" reads on one line, with a space.
+    expect(panel).toHaveTextContent(/Last activity\s*Is Data Valid\?/, {
+      normalizeWhitespace: false,
+    });
 
     const fileWithoutLastActivityButton = screen.getByRole('button', {
       name: 'transactions_2026-04-21.csv',
@@ -249,7 +278,7 @@ describe('Epic file-upload-and-file-log, Story 3: File details panel with proces
   });
 
   // AC-2
-  it("lists the file's processing steps with Activity, Decision result, Start and End, showing '—' for an unfinished step's End", async () => {
+  it("lists the file's processing steps oldest first with Activity, Decision result, Start and End as recorded, showing '—' for an unfinished step's End", async () => {
     mockBackend();
     const user = userEvent.setup();
     renderFilesPageAs(FILE_IMPORTER_ROLE_NAME);
@@ -288,18 +317,83 @@ describe('Epic file-upload-and-file-log, Story 3: File details panel with proces
         .map((cell) => cell.textContent?.trim());
     };
 
-    expect(cellTextsOfStep('Duplicate file check')).toEqual([
-      'Duplicate file check',
-      'Not a duplicate',
-      '2026-04-15 17:52',
-      '2026-04-15 17:53',
+    // Sent newest first, to the millisecond within one second; shown in the order they ran.
+    expect(
+      within(stepsTable).getByRole('columnheader', { name: /^Start/ }),
+    ).toHaveAttribute('aria-sort', 'ascending');
+    expect(activitiesInOrder(stepsTable)).toEqual([
+      'Start',
+      'RegisterFile',
+      'ValidateFileDuplicate',
+      'Validation Passed?',
+      'Import',
+      'Transform',
+      'Validate',
     ]);
-    expect(cellTextsOfStep('Validate records')).toEqual([
-      'Validate records',
-      'In progress',
-      '2026-04-15 17:53',
+
+    // Start / End are local wall-clock times: shown as recorded, never shifted by the zone.
+    expect(cellTextsOfStep('Validation Passed?')).toEqual([
+      'Validation Passed?',
+      'Yes',
+      '2026-04-15 19:52',
+      '2026-04-15 19:52',
+    ]);
+    expect(cellTextsOfStep('Validate')).toEqual([
+      'Validate',
+      '—',
+      '2026-04-15 19:52',
       '—',
     ]);
+  });
+
+  // AC-2
+  it('opens every file with its steps oldest first, even after the user sorted another file’s steps', async () => {
+    mockBackend();
+    const user = userEvent.setup();
+    renderFilesPageAs(FILE_IMPORTER_ROLE_NAME);
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'transactions_2026-04-18.csv',
+      }),
+    );
+    const firstStepsTable = await within(fileDetailsPanel()).findByRole(
+      'table',
+      { name: 'Processing steps' },
+    );
+    await user.click(
+      within(firstStepsTable).getByRole('button', { name: 'Activity' }),
+    );
+    expect(
+      within(firstStepsTable).getByRole('columnheader', { name: /^Activity/ }),
+    ).toHaveAttribute('aria-sort', 'ascending');
+    expect(activitiesInOrder(firstStepsTable)[0]).toBe('Import');
+
+    await user.click(
+      screen.getByRole('button', { name: 'transactions_2026-04-19.csv' }),
+    );
+
+    await waitFor(() => {
+      expect(
+        within(fileDetailsPanel()).getByRole('heading', {
+          level: 2,
+          name: 'transactions_2026-04-19.csv',
+        }),
+      ).toBeInTheDocument();
+    });
+    const nextStepsTable = await within(fileDetailsPanel()).findByRole(
+      'table',
+      { name: 'Processing steps' },
+    );
+    expect(
+      within(nextStepsTable).getByRole('columnheader', { name: /^Start/ }),
+    ).toHaveAttribute('aria-sort', 'ascending');
+    expect(
+      within(nextStepsTable).getByRole('columnheader', { name: /^Activity/ }),
+    ).toHaveAttribute('aria-sort', 'none');
+    expect(activitiesInOrder(nextStepsTable)).toEqual(
+      FINISHED_STEPS_OLDEST_FIRST,
+    );
   });
 
   // AC-3
@@ -397,7 +491,7 @@ describe('Epic file-upload-and-file-log, Story 3: File details panel with proces
       name: 'Processing steps',
     });
     expect(
-      within(stepsTable).getByRole('cell', { name: 'Duplicate file check' }),
+      within(stepsTable).getByRole('cell', { name: 'ValidateFileDuplicate' }),
     ).toBeInTheDocument();
     expect(errorAlert).not.toBeInTheDocument();
   });

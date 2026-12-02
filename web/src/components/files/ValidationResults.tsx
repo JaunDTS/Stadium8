@@ -89,9 +89,9 @@ function importedRecordsText(
 interface ValidationResultsProps {
   /** The file log entry's `Id`. */
   fileId: number;
-  /** The back-end is still validating the file, so its results are re-checked every few seconds. */
-  isValidating: boolean;
-  /** The file's `CurrentStatus`; only a successful import says every record passed. */
+  /** The back-end is still processing the file, so its results are re-checked every few seconds. */
+  isStillProcessing: boolean;
+  /** The file's `CurrentStatus`; only a finished file (success intent) says every record passed. */
   fileStatus: string | undefined;
   /** The file's `RecordCount`, for the all-passed message. */
   recordCount: string | undefined;
@@ -106,7 +106,7 @@ interface ValidationResultsProps {
  */
 export function ValidationResults({
   fileId,
-  isValidating,
+  isStillProcessing,
   fileStatus,
   recordCount,
   onUploadRectifiedFile,
@@ -117,13 +117,13 @@ export function ValidationResults({
     () => loadValidationResults(fileId),
     fileId,
   );
-  useRecheckWhile(isValidating, refresh, { recheckWhenDone: true });
+  useRecheckWhile(isStillProcessing, refresh, { recheckWhenDone: true });
 
   const loadFailureMessage =
     state.status === 'failed' ? loadFailureMessageOf(state.error) : undefined;
 
   if (state.status === 'loaded' && state.data.failedRecords.length === 0) {
-    if (isValidating) {
+    if (isStillProcessing) {
       return (
         <Alert variant="info" role="status">
           <Info aria-hidden="true" />

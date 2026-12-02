@@ -66,6 +66,10 @@ orchestrator never has to create it and every reader can count on finding it.
   Answers the type half of "Date and type display formats" (not the prototype's raw "C"/"D").
 - **Transactions — a third "File name" filter sits beside Reference and Description** *(transaction-approval, 2026-12-01)*
   Label "File name", placeholder "Filter by File name", clear label "Clear File name filter"; same matching as the other filters. Goes beyond the design, which has only Reference and Description.
+- **Files — the back-end's file statuses are Running, Finished, Suspended, Faulted and Cancelled: Running = still processing (warning colour, re-checked automatically, "Validation is in progress."); Finished = done (success colour; "All records passed validation." when no failed records); Suspended = warning, needs attention; Faulted = error; Cancelled = neutral** *(file-upload-and-file-log, 2026-12-02)*
+  Answers "File status values are not enumerated." Replaces the prototype's sample statuses ("Import successful", "Validation failed", "Validating"); told to us while testing against the real back-end.
+- **Files / File log — list every uploaded file, active and inactive together; an inactive file carries an "Inactive" label next to its status** *(file-upload-and-file-log, 2026-12-02)*
+  Your call while testing: the back-end sets duplicate uploads aside as inactive, and an active-only list hid them.
 
 ---
 

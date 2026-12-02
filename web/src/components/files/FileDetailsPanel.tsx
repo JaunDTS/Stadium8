@@ -15,9 +15,10 @@ import {
 } from '@/components/ui/tooltip';
 import {
   fileStatusIntentOf,
-  isValidatingStatus,
+  isStillProcessingStatus,
 } from '@/lib/files/file-status';
-import { formatDateTime } from '@/lib/format/date-time';
+import { formatUtcDateTime } from '@/lib/format/date-time';
+import { singleLineText } from '@/lib/format/text';
 import type { FileLog as FileLogEntry } from '@/types/api-generated';
 
 /** Shown for a detail the back-end left empty, e.g. a file with no last activity yet. */
@@ -36,8 +37,8 @@ interface FileDetailsPanelProps {
 /**
  * The File Importer's File details for the selected file: its name, status, process
  * date, records and last activity, its processing steps and its validation results.
- * While the file is still validating, its steps and results are re-checked every few
- * seconds.
+ * While the file is still processing ("Running"), its steps and results are re-checked
+ * every few seconds.
  */
 export function FileDetailsPanel({
   file,
@@ -45,17 +46,17 @@ export function FileDetailsPanel({
   onUploadRectifiedFile,
 }: FileDetailsPanelProps) {
   const eyebrowId = useId();
-  const isValidating = isValidatingStatus(file.CurrentStatus);
+  const isStillProcessing = isStillProcessingStatus(file.CurrentStatus);
   const fileName = textOrNoValue(file.CurrentFileName);
   const details = [
     {
       label: 'Process date',
-      value: textOrNoValue(formatDateTime(file.ProcessDate)),
+      value: textOrNoValue(formatUtcDateTime(file.ProcessDate)),
     },
     { label: 'Records', value: textOrNoValue(file.RecordCount) },
     {
       label: 'Last activity',
-      value: textOrNoValue(file.LastExecutedActivityName),
+      value: textOrNoValue(singleLineText(file.LastExecutedActivityName ?? '')),
     },
   ];
 
@@ -115,11 +116,14 @@ export function FileDetailsPanel({
           ))}
         </dl>
 
-        <ProcessingSteps fileId={file.Id} isValidating={isValidating} />
+        <ProcessingSteps
+          fileId={file.Id}
+          isStillProcessing={isStillProcessing}
+        />
 
         <ValidationResults
           fileId={file.Id}
-          isValidating={isValidating}
+          isStillProcessing={isStillProcessing}
           fileStatus={file.CurrentStatus}
           recordCount={file.RecordCount}
           onUploadRectifiedFile={onUploadRectifiedFile}

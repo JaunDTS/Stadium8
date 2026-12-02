@@ -11,9 +11,10 @@
  *     shared identity source; a mock HttpOnly `session` cookie fakes the sign-in.
  *   - `**\/transactions-api/**` (the same-origin TransactionManagement proxy) → one
  *     dispatcher answering from the shared entity factories in `web/src/mocks/data/`:
- *     - GET  /v1/file-logs → the mixed-status log; once the upload has been received,
- *       the rectified file (Id 7, "Import successful") is added at the top.
- *     - GET  /v1/file-process-logs/{Id} → that file's processing steps.
+ *     - GET  /v1/file-logs?IsActive=Yes|No → the active / inactive part of the
+ *       mixed-status log (all active); once the upload has been received, the
+ *       rectified file (Id 7, "Finished") is added at the top.
+ *     - GET  /v1/file-process-logs/{Id} → that file's processing steps, newest first.
  *     - GET  /v1/files/validation-errors?FileLogId= → three failed records for the
  *       failed file (Id 4), none for any other file.
  *     - GET  /v1/files/validation-errors/columns?FileLogId= → the column definitions.
@@ -46,10 +47,10 @@ import type { Page, Route } from '@playwright/test';
 import { createUploadResponse } from '../src/mocks/data/default-response';
 import {
   createFileLog,
-  createFileLogList,
+  createFileLogListFor,
   createMixedFileLogEntries,
-  FILE_STATUS_IMPORT_SUCCESSFUL,
-  FILE_STATUS_VALIDATION_FAILED,
+  FILE_STATUS_FAULTED,
+  FILE_STATUS_FINISHED,
 } from '../src/mocks/data/file-log';
 import {
   createFileProcessLogList,
@@ -83,7 +84,7 @@ const rectifiedFileLog = createFileLog({
   ProcessDate: '2026-04-21 09:15:00',
   CurrentFileName: RECTIFIED_FILE_NAME,
   RecordCount: '27',
-  CurrentStatus: FILE_STATUS_IMPORT_SUCCESSFUL,
+  CurrentStatus: FILE_STATUS_FINISHED,
 });
 
 /** Fake a signed-in File Importer: a mock HttpOnly `session` cookie plus their userinfo. */
@@ -138,7 +139,8 @@ async function mockTransactionsApi(page: Page): Promise<void> {
       const fileLogs = createMixedFileLogEntries();
       return fulfillJson(
         route,
-        createFileLogList(
+        createFileLogListFor(
+          url.searchParams.get('IsActive'),
           mockBackend.uploadReceived
             ? [rectifiedFileLog, ...fileLogs]
             : fileLogs,
@@ -148,14 +150,8 @@ async function mockTransactionsApi(page: Page): Promise<void> {
     if (endpoint.startsWith('/v1/file-process-logs/')) {
       const steps =
         Number(endpoint.split('/').pop()) === RECTIFIED_FILE_ID
-          ? createFileProcessSteps(
-              FILE_STATUS_IMPORT_SUCCESSFUL,
-              RECTIFIED_FILE_NAME,
-            )
-          : createFileProcessSteps(
-              FILE_STATUS_VALIDATION_FAILED,
-              FAILED_FILE_NAME,
-            );
+          ? createFileProcessSteps(FILE_STATUS_FINISHED, RECTIFIED_FILE_NAME)
+          : createFileProcessSteps(FILE_STATUS_FAULTED, FAILED_FILE_NAME);
       return fulfillJson(route, createFileProcessLogList(steps));
     }
     if (endpoint === '/v1/files/validation-errors/columns') {

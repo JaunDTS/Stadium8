@@ -10,7 +10,8 @@
  *   - `GET /v1/auth/userinfo` → 200 with `userInfoFor('File Importer')` from the shared
  *     identity source.
  *   - The same-origin TransactionManagement proxy (`/transactions-api/v1/...`):
- *     `GET file-logs` (stateful: the new file is added once the upload succeeds),
+ *     `GET file-logs?IsActive=Yes|No` (stateful: the new file is added once the upload
+ *     succeeds; `Yes` answers the active files, `No` the inactive ones — none here),
  *     `GET file-settings`, `POST files/upload`, and the details-panel reads
  *     (`file-process-logs/{Id}`, `files/validation-errors[/columns]`). Anything else
  *     under `/transactions-api/` is aborted.
@@ -50,9 +51,9 @@ import {
 } from '../src/mocks/data/default-response';
 import {
   createFileLog,
-  createFileLogList,
+  createFileLogListFor,
   createMixedFileLogEntries,
-  FILE_STATUS_IMPORT_SUCCESSFUL,
+  FILE_STATUS_FINISHED,
 } from '../src/mocks/data/file-log';
 import {
   createFileProcessLogList,
@@ -140,7 +141,8 @@ async function mockTransactionsApi(
   await page.route(isTransactionsApiPath('/v1/file-logs'), (route) =>
     fulfillJson(
       route,
-      createFileLogList(
+      createFileLogListFor(
+        new URL(route.request().url()).searchParams.get('IsActive'),
         hasUploaded ? [newlyUploadedFile, ...earlierFiles] : earlierFiles,
       ),
     ),
@@ -155,7 +157,7 @@ async function mockTransactionsApi(
       fulfillJson(
         route,
         createFileProcessLogList(
-          createFileProcessSteps(FILE_STATUS_IMPORT_SUCCESSFUL, NEW_FILE_NAME),
+          createFileProcessSteps(FILE_STATUS_FINISHED, NEW_FILE_NAME),
         ),
       ),
   );

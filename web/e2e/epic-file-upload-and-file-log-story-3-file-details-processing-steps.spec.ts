@@ -9,11 +9,13 @@
  *   Intercept via: page.route() (data source is existing-api; no MSW runtime layer).
  *   - `**\/transactions-api/**` → aborted by default; the routes below override it.
  *   - GET  `**\/v1/auth/userinfo` → 200 with `userInfoFor('File Importer')`.
- *   - GET  `/transactions-api/v1/file-logs` → the shared mixed-status file log; after
- *     the upload, the same list with the new file (Id 7) at the top.
+ *   - GET  `/transactions-api/v1/file-logs?IsActive=Yes|No` → the active / inactive part
+ *     of the shared mixed-status file log (all active); after the upload, the same list
+ *     with the new file (Id 7) at the top.
  *   - GET  `/transactions-api/v1/file-settings` → the shared settings list (one active).
  *   - POST `/transactions-api/v1/files/upload` → 200 `createUploadResponse()` (Id 7).
- *   - GET  `/transactions-api/v1/file-process-logs/{Id}` → that file's shared sample steps.
+ *   - GET  `/transactions-api/v1/file-process-logs/{Id}` → that file's shared sample
+ *     steps, newest first as the live back-end sends them.
  *   - GET  `/transactions-api/v1/files/validation-errors[/columns]` → no failed
  *     records / the shared column set (loaded by the panel from a later story).
  * - Implementation pattern this assumes:
@@ -41,9 +43,9 @@ import type { Page, Route } from '@playwright/test';
 import { createUploadResponse } from '../src/mocks/data/default-response';
 import {
   createFileLog,
-  createFileLogList,
+  createFileLogListFor,
   createMixedFileLogEntries,
-  FILE_STATUS_IMPORT_SUCCESSFUL,
+  FILE_STATUS_FINISHED,
 } from '../src/mocks/data/file-log';
 import {
   createFileProcessLogList,
@@ -67,8 +69,8 @@ const uploadedFile = createFileLog({
   ProcessDate: '2026-04-21 09:15:00',
   CurrentFileName: UPLOADED_FILE_NAME,
   RecordCount: '20',
-  CurrentStatus: FILE_STATUS_IMPORT_SUCCESSFUL,
-  LastExecutedActivityName: 'Import transactions',
+  CurrentStatus: FILE_STATUS_FINISHED,
+  LastExecutedActivityName: 'End',
 });
 
 const fulfillJson = (route: Route, body: unknown, status = 200) =>
@@ -109,7 +111,14 @@ async function mockFileBackend(page: Page): Promise<void> {
 
   await page.route(
     (url) => isTransactionsApiPath(url, '/v1/file-logs'),
-    (route) => fulfillJson(route, createFileLogList(fileLog.entries)),
+    (route) =>
+      fulfillJson(
+        route,
+        createFileLogListFor(
+          new URL(route.request().url()).searchParams.get('IsActive'),
+          fileLog.entries,
+        ),
+      ),
   );
 
   await page.route(
@@ -138,10 +147,7 @@ async function mockFileBackend(page: Page): Promise<void> {
       return fulfillJson(
         route,
         createFileProcessLogList(
-          createFileProcessSteps(
-            FILE_STATUS_IMPORT_SUCCESSFUL,
-            file.CurrentFileName,
-          ),
+          createFileProcessSteps(FILE_STATUS_FINISHED, file.CurrentFileName),
         ),
       );
     },
@@ -213,7 +219,7 @@ test.describe('Epic file-upload-and-file-log, Story 3: File details panel with p
     });
     await expect(
       stepsTable.getByRole('cell', {
-        name: 'Import transactions',
+        name: 'ValidateFileDuplicate',
         exact: true,
       }),
     ).toBeVisible();

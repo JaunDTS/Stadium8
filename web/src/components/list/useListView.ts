@@ -53,23 +53,31 @@ interface ListViewOptions<Row, ColumnKey extends string> {
   /** What each sortable column sorts on. */
   sortValueOf: Record<ColumnKey, (row: Row) => SortValue>;
   defaultSort: SortState<ColumnKey>;
+  /**
+   * `false` for a list that always opens on its default sort (e.g. one file's processing
+   * steps, where a sort picked for one file must not carry to the next). Default `true`.
+   */
+  remembersSort?: boolean;
 }
 
 /**
  * Sort and page state for one list (requirements UI-17, UI-18). The sort is remembered
- * for the browser-tab session; changing the sort or the page size returns to page 1, and
- * `resetSort` returns to the default sort on page 1 (keeping the page size).
+ * for the browser-tab session unless `remembersSort` is `false`; changing the sort or
+ * the page size returns to page 1, and `resetSort` returns to the default sort on page 1
+ * (keeping the page size).
  */
 export function useListView<Row, ColumnKey extends string>({
   listId,
   rows,
   sortValueOf,
   defaultSort,
+  remembersSort = true,
 }: ListViewOptions<Row, ColumnKey>) {
   const [sort, setSort] = useState<SortState<ColumnKey>>(
     () =>
-      storedSortFor(listId, Object.keys(sortValueOf) as ColumnKey[]) ??
-      defaultSort,
+      (remembersSort
+        ? storedSortFor(listId, Object.keys(sortValueOf) as ColumnKey[])
+        : undefined) ?? defaultSort,
   );
   const [requestedPage, setRequestedPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
@@ -86,13 +94,13 @@ export function useListView<Row, ColumnKey extends string>({
   const sortBy = (column: ColumnKey) => {
     const nextSort = nextSortState(sort, column);
     setSort(nextSort);
-    storeSort(listId, nextSort);
+    if (remembersSort) storeSort(listId, nextSort);
     setRequestedPage(1);
   };
 
   const resetSort = () => {
     setSort(defaultSort);
-    storeSort(listId, defaultSort);
+    if (remembersSort) storeSort(listId, defaultSort);
     setRequestedPage(1);
   };
 

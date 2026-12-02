@@ -20,6 +20,7 @@ import { useRecheckWhile } from '@/hooks/useRecheckWhile';
 import { getFileProcessLogs } from '@/lib/api/endpoints';
 import { isAPIError } from '@/lib/api/error-messages';
 import { formatDateTime, parseBackendDateTime } from '@/lib/format/date-time';
+import { singleLineText } from '@/lib/format/text';
 import type { CountNoun } from '@/lib/list/paging';
 import type { SortState, SortValue } from '@/lib/list/sorting';
 import type { FileProcessLog } from '@/types/api-generated';
@@ -33,14 +34,22 @@ const NO_VALUE = '—';
 
 type StepColumn = 'activity' | 'decisionResult' | 'start' | 'end';
 
+/** An activity name with its line breaks ("Is Data\nValid?") read as spaces. */
+const activityNameOf = (step: FileProcessLog) =>
+  singleLineText(step.ActivityName ?? '');
+
+// Start / End are the back-end's local wall-clock times, to the millisecond.
 const SORT_VALUE_OF: Record<StepColumn, (step: FileProcessLog) => SortValue> = {
-  activity: (step) => step.ActivityName,
+  activity: activityNameOf,
   decisionResult: (step) => step.DecisionResult,
   start: (step) => parseBackendDateTime(step.StartDate)?.getTime(),
   end: (step) => parseBackendDateTime(step.EndDate)?.getTime(),
 };
 
-/** The order the steps ran in; steps that start together keep the back-end's order. */
+/**
+ * The order the steps ran in (the back-end sends them newest first); steps that start
+ * in the same millisecond keep the back-end's order.
+ */
 const IN_RUN_ORDER: SortState<StepColumn> = {
   column: 'start',
   direction: 'ascending',
@@ -61,24 +70,25 @@ const dateTimeOrNoValue = (value: string | undefined) =>
 interface ProcessingStepsProps {
   /** The file log entry's `Id`. */
   fileId: number;
-  /** The back-end is still validating the file, so its steps are re-checked every few seconds. */
-  isValidating?: boolean;
+  /** The back-end is still processing the file, so its steps are re-checked every few seconds. */
+  isStillProcessing?: boolean;
 }
 
 /**
  * A file's processing steps (Activity, Decision result, Start, End), sortable on any
- * column and paged like every other list.
+ * column and paged like every other list. Every file opens on its steps in run order;
+ * a sort picked for one file isn't carried to the next.
  */
 export function ProcessingSteps({
   fileId,
-  isValidating = false,
+  isStillProcessing = false,
 }: ProcessingStepsProps) {
   const headingId = useId();
   const { state, reload, refresh } = useApiData(
     () => getFileProcessLogs(fileId),
     fileId,
   );
-  useRecheckWhile(isValidating, refresh, { recheckWhenDone: true });
+  useRecheckWhile(isStillProcessing, refresh, { recheckWhenDone: true });
   const steps =
     state.status === 'loaded' ? (state.data?.FileLog ?? NO_STEPS) : NO_STEPS;
   const listView = useListView({
@@ -86,6 +96,7 @@ export function ProcessingSteps({
     rows: steps,
     sortValueOf: SORT_VALUE_OF,
     defaultSort: IN_RUN_ORDER,
+    remembersSort: false,
   });
 
   return (
@@ -147,7 +158,7 @@ export function ProcessingSteps({
                   className="even:bg-muted"
                 >
                   <TableCell className="whitespace-normal">
-                    {textOrNoValue(step.ActivityName)}
+                    {textOrNoValue(activityNameOf(step))}
                   </TableCell>
                   <TableCell className="whitespace-normal">
                     {textOrNoValue(step.DecisionResult)}

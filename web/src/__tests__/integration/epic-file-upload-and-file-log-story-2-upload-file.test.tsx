@@ -25,6 +25,11 @@
  *   "{file name} was uploaded", then the back-end's Messages. MessageType is hidden.
  * - A successful upload also raises a toast (the shared toast system) with its
  *   "Dismiss message" button.
+ * - A failed upload is either a rejected call (e.g. a 500 carrying the back-end's
+ *   Messages) or a 200 reply whose `MessageType` is "Error". Duplicate files are NOT
+ *   refused at upload — the back-end detects them later, during processing.
+ * - The file log loads `GET /v1/file-logs` with `IsActive=Yes` and `IsActive=No`; this
+ *   mock back-end answers each query with the matching files.
  *
  * Only `@/lib/api/client` is mocked; navigation hooks are stubbed for jsdom.
  */
@@ -40,18 +45,18 @@ import { SignedInUserProvider } from '@/components/app-shell/SignedInUserContext
 import { ToastContainer } from '@/components/toast/ToastContainer';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { apiClient, get } from '@/lib/api/client';
-import type { APIError } from '@/types/api';
+import type { APIError, QueryParams } from '@/types/api';
 import type { DefaultResponse, FileLog } from '@/types/api-generated';
 // Project-wide mock data — never re-define mock data here.
 import {
-  createDuplicateUploadResponse,
+  createFailedUploadResponse,
   createUploadResponse,
 } from '@/mocks/data/default-response';
 import {
   createFileLog,
-  createFileLogList,
+  createFileLogListFor,
   createMixedFileLogEntries,
-  FILE_STATUS_IMPORT_SUCCESSFUL,
+  FILE_STATUS_FINISHED,
 } from '@/mocks/data/file-log';
 import {
   createFileProcessLogList,
@@ -89,8 +94,9 @@ const mockApiClient = apiClient as ReturnType<typeof vi.fn>;
 
 const NEW_FILE_ID = 7;
 const NEW_FILE_NAME = 'transactions_2026-04-21.csv';
-const DUPLICATE_FILE_NAME = 'transactions_2026-04-15.csv';
+const REFUSED_FILE_NAME = 'transactions_2026-04-15.csv';
 const UPLOAD_ENDPOINT = '/transactions-api/v1/files/upload';
+const REFUSED_UPLOAD_MESSAGE = createFailedUploadResponse().Messages?.[0] ?? '';
 /** "Every couple of seconds": how often the log is re-checked for a just-uploaded file. */
 const UPLOADED_FILE_RECHECK_INTERVAL_MS = 2_000;
 
@@ -100,10 +106,11 @@ const newlyUploadedFile = createFileLog({
   ProcessDate: '2026-04-21 09:15:00',
 });
 
-const duplicateUploadFailure: APIError = {
+/** A 500 reply: the client rejects with the back-end's Messages as `details`. */
+const uploadServerFailure: APIError = {
   message: 'Internal Server Error: Something went wrong on the server',
   statusCode: 500,
-  details: createDuplicateUploadResponse().Messages ?? [],
+  details: createFailedUploadResponse().Messages ?? [],
   endpoint: UPLOAD_ENDPOINT,
 };
 
@@ -131,9 +138,11 @@ function notFound(endpoint: string): APIError {
 }
 
 /** The TransactionManagement back-end's read endpoints this screen uses. */
-function respondTo(endpoint: string): Promise<unknown> {
+function respondTo(endpoint: string, params?: QueryParams): Promise<unknown> {
   if (endpoint === '/v1/file-logs') {
-    return Promise.resolve(createFileLogList(backend.fileLogEntries));
+    return Promise.resolve(
+      createFileLogListFor(params?.IsActive, backend.fileLogEntries),
+    );
   }
   if (endpoint === '/v1/file-settings') {
     return Promise.resolve(createFileSettingReadList());
@@ -141,7 +150,7 @@ function respondTo(endpoint: string): Promise<unknown> {
   if (endpoint.startsWith('/v1/file-process-logs/')) {
     return Promise.resolve(
       createFileProcessLogList(
-        createFileProcessSteps(FILE_STATUS_IMPORT_SUCCESSFUL, NEW_FILE_NAME),
+        createFileProcessSteps(FILE_STATUS_FINISHED, NEW_FILE_NAME),
       ),
     );
   }
@@ -213,9 +222,14 @@ describe('Epic file-upload-and-file-log, Story 2: Upload a transactions file', (
       fileLogEntries: createMixedFileLogEntries(),
       upload: uploadSucceeds,
     };
-    mockGet.mockImplementation((endpoint: string) => respondTo(endpoint));
-    mockApiClient.mockImplementation((endpoint: string) =>
-      endpoint === '/v1/files/upload' ? backend.upload() : respondTo(endpoint),
+    mockGet.mockImplementation((endpoint: string, params?: QueryParams) =>
+      respondTo(endpoint, params),
+    );
+    mockApiClient.mockImplementation(
+      (endpoint: string, options?: { params?: QueryParams }) =>
+        endpoint === '/v1/files/upload'
+          ? backend.upload()
+          : respondTo(endpoint, options?.params),
     );
   });
 
@@ -328,21 +342,19 @@ describe('Epic file-upload-and-file-log, Story 2: Upload a transactions file', (
   // Data-contract: full chain verified during manual checklist
   it("shows the back-end's own message for a failed upload, with no confirmation, and reports an unreachable back-end", async () => {
     const user = userEvent.setup();
-    backend.upload = () => Promise.reject(duplicateUploadFailure);
+    backend.upload = () => Promise.reject(uploadServerFailure);
     renderScreen(<FilesPage />, FILE_IMPORTER_ROLE_NAME);
 
     await user.upload(
       await screen.findByLabelText('Choose file'),
-      transactionsFile(DUPLICATE_FILE_NAME),
+      transactionsFile(REFUSED_FILE_NAME),
     );
     await user.click(screen.getByRole('button', { name: 'Upload' }));
 
-    const duplicateAlert = await findUploadAlert();
-    expect(duplicateAlert).toHaveTextContent('Upload failed');
-    expect(duplicateAlert).toHaveTextContent(
-      'The back-end found a file identical to transactions_2026-04-15.csv. Check that you chose the right file.',
-    );
-    expect(duplicateAlert).not.toHaveTextContent('MessageType');
+    const serverFailureAlert = await findUploadAlert();
+    expect(serverFailureAlert).toHaveTextContent('Upload failed');
+    expect(serverFailureAlert).toHaveTextContent(REFUSED_UPLOAD_MESSAGE);
+    expect(serverFailureAlert).not.toHaveTextContent('MessageType');
     expect(
       screen.queryByRole('button', { name: 'Dismiss message' }),
     ).not.toBeInTheDocument();
@@ -350,7 +362,7 @@ describe('Epic file-upload-and-file-log, Story 2: Upload a transactions file', (
     backend.upload = () => Promise.reject(backendUnreachable);
     await user.upload(
       screen.getByLabelText('Choose file'),
-      transactionsFile(DUPLICATE_FILE_NAME),
+      transactionsFile(REFUSED_FILE_NAME),
     );
     await user.click(screen.getByRole('button', { name: 'Upload' }));
 
@@ -361,9 +373,32 @@ describe('Epic file-upload-and-file-log, Story 2: Upload a transactions file', (
     });
     const unreachableAlert = currentUploadAlert();
     expect(unreachableAlert).toHaveTextContent('Upload failed');
-    expect(unreachableAlert).not.toHaveTextContent(
-      'The back-end found a file identical',
+    expect(unreachableAlert).not.toHaveTextContent(REFUSED_UPLOAD_MESSAGE);
+    expect(
+      screen.queryByRole('button', { name: 'Dismiss message' }),
+    ).not.toBeInTheDocument();
+  });
+
+  // AC-3
+  // Data-contract: full chain verified during manual checklist
+  it("treats a 200 reply whose MessageType is 'Error' as a failed upload, showing the back-end's message and no confirmation", async () => {
+    const user = userEvent.setup();
+    backend.upload = () => Promise.resolve(createFailedUploadResponse());
+    renderScreen(<FilesPage />, FILE_IMPORTER_ROLE_NAME);
+
+    await user.upload(
+      await screen.findByLabelText('Choose file'),
+      transactionsFile(REFUSED_FILE_NAME),
     );
+    await user.click(screen.getByRole('button', { name: 'Upload' }));
+
+    const refusedAlert = await findUploadAlert();
+    expect(refusedAlert).toHaveTextContent('Upload failed');
+    expect(refusedAlert).toHaveTextContent(REFUSED_UPLOAD_MESSAGE);
+    expect(refusedAlert).not.toHaveTextContent(
+      `${REFUSED_FILE_NAME} was uploaded`,
+    );
+    expect(refusedAlert).not.toHaveTextContent('MessageType');
     expect(
       screen.queryByRole('button', { name: 'Dismiss message' }),
     ).not.toBeInTheDocument();

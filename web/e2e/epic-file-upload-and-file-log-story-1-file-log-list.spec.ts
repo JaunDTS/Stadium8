@@ -10,13 +10,14 @@
  *   Intercept via: page.route() (data source is existing-api; no MSW runtime layer).
  *   - `GET **\/v1/auth/userinfo` → 200 with `userInfoFor(role)` from the shared
  *     identity source (`web/src/mocks/data/identity.ts`).
- *   - `GET /transactions-api/v1/file-logs?IsActive=Yes` → 200 with a `FileLogList`
- *     built from the shared `file-log` factories (`web/src/mocks/data/file-log.ts`).
+ *   - `GET /transactions-api/v1/file-logs?IsActive=Yes|No` → 200 with the active /
+ *     inactive part of a `FileLogList` built from the shared `file-log` factories
+ *     (`web/src/mocks/data/file-log.ts`); the app loads both and lists them together.
  *   - Every other `**\/transactions-api/**` call → aborted; this story asserts the
  *     file log only.
  * - Implementation pattern this assumes:
  *   - The file list is fetched FROM THE BROWSER (a client component calling
- *     `getFileLogs('Yes')` through `@/lib/api/client`), because page.route() cannot
+ *     `getFileLogs('Yes')` and `getFileLogs('No')` through `@/lib/api/client`), because page.route() cannot
  *     intercept fetches made by the Next.js server (server components, route
  *     handlers, Server Actions). Sorting and paging happen client-side over the
  *     one fetched list.
@@ -45,7 +46,7 @@ import type { FileLog } from '../src/types/api-generated';
 // Shared mock data — relative imports, not @/.
 import {
   createFileLog,
-  createFileLogList,
+  createFileLogListFor,
   createMixedFileLogEntries,
 } from '../src/mocks/data/file-log';
 import { userInfoFor } from '../src/mocks/data/identity';
@@ -58,7 +59,7 @@ import {
 const WCAG_21_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 const FILE_LOGS_REQUEST =
-  /\/transactions-api\/v1\/file-logs\?(.*&)?IsActive=Yes(&|$)/;
+  /\/transactions-api\/v1\/file-logs\?(.*&)?IsActive=(Yes|No)(&|$)/;
 
 /**
  * Fake a signed-in session for `roleName`: a mock HttpOnly `session` cookie plus the
@@ -84,13 +85,21 @@ async function signInAs(page: Page, roleName: string): Promise<void> {
   );
 }
 
-/** Answer the file log call with `entries`. Registered after the catch-all abort, so it wins. */
+/**
+ * Answer the file log calls from `entries`: `IsActive=Yes` gets the active ones,
+ * `IsActive=No` the inactive ones. Registered after the catch-all abort, so it wins.
+ */
 async function serveFileLogs(page: Page, entries: FileLog[]): Promise<void> {
   await page.route(FILE_LOGS_REQUEST, (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(createFileLogList(entries)),
+      body: JSON.stringify(
+        createFileLogListFor(
+          new URL(route.request().url()).searchParams.get('IsActive'),
+          entries,
+        ),
+      ),
     }),
   );
 }

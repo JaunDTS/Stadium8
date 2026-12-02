@@ -22,8 +22,13 @@
  *   so the inline style is the only alignment it can observe).
  * - A load failure of the results or their column labels renders an error alert
  *   (`role="alert"`) holding a "Try again" button.
- * - A file whose status is still "Validating" is re-checked automatically every few
- *   seconds (well within 30 s) until validation finishes.
+ * - File statuses are the back-end's Running / Finished / Suspended / Faulted /
+ *   Cancelled. A "Running" file is still processing: the panel says "Validation is in
+ *   progress." and re-checks it automatically every few seconds (well within 30 s)
+ *   until it finishes. A "Finished" file with no failed records says "All records
+ *   passed validation." plus the imported line. A "Suspended" file is not re-checked.
+ * - The file log loads `GET /v1/file-logs` with `IsActive=Yes` and `IsActive=No`; this
+ *   mock back-end answers each query with the matching files.
  *
  * Only `@/lib/api/client` is mocked — it answers each endpoint from a small mock
  * back-end built on the shared entity factories in `@/mocks/data/`.
@@ -39,9 +44,11 @@ import { ToastProvider } from '@/contexts/ToastContext';
 import { apiClient, get } from '@/lib/api/client';
 // Project-wide entity factories — never re-define mock data here.
 import {
-  createFileLogList,
+  createFileLog,
+  createFileLogListFor,
   createMixedFileLogEntries,
-  FILE_STATUS_VALIDATION_FAILED,
+  FILE_STATUS_FAULTED,
+  FILE_STATUS_SUSPENDED,
 } from '@/mocks/data/file-log';
 import { createFileProcessLogList } from '@/mocks/data/file-process-log';
 import { createFileSettingReadList } from '@/mocks/data/file-setting';
@@ -84,12 +91,15 @@ const mockGet = get as ReturnType<typeof vi.fn>;
 const mockApiClient = apiClient as ReturnType<typeof vi.fn>;
 
 // Files from `createMixedFileLogEntries()`.
-const FAILED_FILE_NAME = 'transactions_2026-04-18.csv'; // Id 4, "Validation failed"
+const FAILED_FILE_NAME = 'transactions_2026-04-18.csv'; // Id 4, "Faulted"
 const FAILED_FILE_ID = 4;
-const PASSED_FILE_NAME = 'transactions_2026-04-19.csv'; // Id 5, "Import successful"
-const FAILED_FILE_WITHOUT_RECORDS_NAME = 'transactions_2026-04-17.txt'; // Id 3, "Validation failed", none listed
-const VALIDATING_FILE_NAME = 'transactions_2026-04-20.csv'; // Id 6, "Validating"
+const PASSED_FILE_NAME = 'transactions_2026-04-19.csv'; // Id 5, "Finished"
+const FAILED_FILE_WITHOUT_RECORDS_NAME = 'transactions_2026-04-17.txt'; // Id 3, "Faulted", none listed
+const VALIDATING_FILE_NAME = 'transactions_2026-04-20.csv'; // Id 6, "Running"
 const VALIDATING_FILE_ID = 6;
+// Added to the log by the Suspended-file test only.
+const SUSPENDED_FILE_NAME = 'transactions_2026-04-21.csv';
+const SUSPENDED_FILE_ID = 8;
 
 // "Every few seconds" — comfortably more than one re-check interval.
 const VALIDATION_RECHECK_WINDOW_MS = 30_000;
@@ -123,8 +133,8 @@ function finishValidation(
     fileLog.Id === fileId
       ? {
           ...fileLog,
-          CurrentStatus: FILE_STATUS_VALIDATION_FAILED,
-          CurrentFolder: '/imports/transactions/failed',
+          CurrentStatus: FILE_STATUS_FAULTED,
+          LastExecutedActivityName: 'Is Data\nValid?',
         }
       : fileLog,
   );
@@ -151,7 +161,9 @@ function answerGet(endpoint: string, params?: QueryParams): Promise<unknown> {
   const fileLogId = Number(params?.FileLogId);
 
   if (endpoint === '/v1/file-logs') {
-    return Promise.resolve(createFileLogList(backend.fileLogs));
+    return Promise.resolve(
+      createFileLogListFor(params?.IsActive, backend.fileLogs),
+    );
   }
   if (endpoint.startsWith('/v1/file-process-logs/')) {
     return Promise.resolve(createFileProcessLogList());
@@ -404,6 +416,57 @@ describe('Epic file-upload-and-file-log, Story 4: Validation results and uploadi
     expect(screen.getByText('3 records failed')).toBeInTheDocument();
     expect(
       screen.queryByText('Validation is in progress.'),
+    ).not.toBeInTheDocument();
+  });
+
+  // AC-7
+  it('does not treat a Suspended file as still validating: no in-progress message and no automatic re-check', async () => {
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      toFake: [
+        'setTimeout',
+        'clearTimeout',
+        'setInterval',
+        'clearInterval',
+        'Date',
+      ],
+    });
+    backend.fileLogs = [
+      createFileLog({
+        Id: SUSPENDED_FILE_ID,
+        ProcessDate: '2026-04-21 09:15:00',
+        CurrentFileName: SUSPENDED_FILE_NAME,
+        RecordCount: '14',
+        CurrentStatus: FILE_STATUS_SUSPENDED,
+        LastExecutedActivityName: 'Validate',
+      }),
+      ...createMixedFileLogEntries(),
+    ];
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderFilesScreen();
+
+    await openFileDetails(user, SUSPENDED_FILE_NAME);
+    expect(
+      await screen.findByText('No failed records were reported for this file.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Validation is in progress.'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('All records passed validation.'),
+    ).not.toBeInTheDocument();
+
+    backend.failedRecordsByFileId.set(
+      SUSPENDED_FILE_ID,
+      createValidationErrorRecords(),
+    );
+    await vi.advanceTimersByTimeAsync(VALIDATION_RECHECK_WINDOW_MS);
+
+    expect(
+      screen.getByText('No failed records were reported for this file.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('table', { name: 'Validation results' }),
     ).not.toBeInTheDocument();
   });
 });
