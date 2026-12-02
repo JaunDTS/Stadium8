@@ -12,6 +12,7 @@ const SIGN_OUT_NOTICES = {
   inactive: 'You were signed out because you were inactive.',
   'time-limit':
     'You were signed out because your session reached its 8-hour limit.',
+  'session-ended': 'Your session has ended. Please sign in again.',
 } as const;
 
 export type SignOutReason = keyof typeof SIGN_OUT_NOTICES;
@@ -63,4 +64,18 @@ export async function signOut(reason: SignOutReason): Promise<void> {
   await endSession();
   forgetSignInTime();
   leaveAppForSignIn(reason);
+}
+
+/** Whether a failed data call means the session is already over (the back-end answered 401). */
+export function isSessionEndedError(error: unknown): boolean {
+  return statusCodeOf(error) === 401;
+}
+
+/**
+ * Leaves for sign-in after a data call answered 401. The session is already over, so
+ * there is nothing to end: forget the sign-in time and go.
+ */
+export function leaveAppBecauseSessionEnded(): void {
+  forgetSignInTime();
+  leaveAppForSignIn('session-ended');
 }

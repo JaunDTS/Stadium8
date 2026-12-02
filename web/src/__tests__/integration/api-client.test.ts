@@ -200,6 +200,48 @@ describe('API Client Integration Tests', () => {
       );
     });
 
+    it('always asks the back-end for fresh data instead of a cached response', async () => {
+      const okResponse = () => ({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => ({}),
+      });
+      (global.fetch as Mock)
+        .mockResolvedValueOnce(okResponse())
+        .mockResolvedValueOnce(okResponse());
+
+      await get('/v1/file-logs', { IsActive: 'Yes' });
+      await post('/v1/files/upload', { name: 'file.csv' });
+
+      expect(global.fetch).toHaveBeenNthCalledWith(
+        1,
+        expect.stringContaining('/v1/file-logs'),
+        expect.objectContaining({ method: 'GET', cache: 'no-store' }),
+      );
+      expect(global.fetch).toHaveBeenNthCalledWith(
+        2,
+        expect.stringContaining('/v1/files/upload'),
+        expect.objectContaining({ method: 'POST', cache: 'no-store' }),
+      );
+    });
+
+    it('keeps a cache mode the caller asks for explicitly', async () => {
+      (global.fetch as Mock).mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => ({}),
+      });
+
+      await apiClient('/v1/data', { method: 'GET', cache: 'force-cache' });
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ cache: 'force-cache' }),
+      );
+    });
+
     it('should handle 204 No Content responses', async () => {
       // Arrange
       (global.fetch as Mock).mockResolvedValueOnce({

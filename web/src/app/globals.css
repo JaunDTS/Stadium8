@@ -27,10 +27,13 @@
   --color-destructive-tint: var(--destructive-tint);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-tint: var(--success-tint);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-tint: var(--warning-tint);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-info-tint: var(--info-tint);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -117,10 +120,13 @@
   --destructive-tint: #ece3e6; /* 8% Error over surface; text 12.26:1, Error icon 5.14:1 */
   --success: #15803d;
   --success-foreground: #f5f9fb; /* 4.73:1 */
+  --success-tint: #deebe8; /* 8% Success over surface (inline alert fill) */
   --warning: #b45309;
   --warning-foreground: #f5f9fb; /* 4.73:1 */
+  --warning-tint: #ebe7e4; /* 8% Warning over surface (inline alert fill) */
   --info: #0369a1;
   --info-foreground: #f5f9fb; /* 5.60:1 */
+  --info-tint: #dde9f0; /* 8% Info over surface (inline alert fill) */
 
   --border: #ced6dc; /* decorative dividers only */
   --input: #7c8488; /* field boundary: 3.44:1 on surface, 3.81:1 on background */

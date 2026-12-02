@@ -26,7 +26,7 @@ Replaces the Files and File log placeholders from the sign-in-and-app-shell epic
 ## Acceptance criteria
 
 - **AC-1** (vitest): A File Importer sees the page titled 'Files' and an Approver sees 'File log'. Each lists every file with its file name, process date, record count and status, newest process date first, with a '{N} file(s)' count.
-- **AC-2** (vitest): Each file's status shows as a text label, worded exactly as the back-end returns it. 'Import successful' is coloured as success, 'Validation failed' as error, 'Validating' as warning, and any other value is neutral.
+- **AC-2** (vitest): Each file's status shows as a text label, worded exactly as the back-end returns it. 'Finished' is coloured as success, 'Faulted' as error, 'Running' and 'Suspended' as warning, 'Cancelled' and any other value as neutral. Active and inactive files are listed together (an inactive file carries an 'Inactive' label), and Process date (UTC from the back-end) shows in local time.
 - **AC-3** (playwright): Clicking a column heading sorts by it ascending, and clicking again sorts descending. The active column shows its direction, only one column sorts at a time, and changing the sort returns to page 1.
 - **AC-4** (playwright): The pager shows '{from}–{to} of {count} files', 'Rows per page' (5, 10, 20, 50; default 20), Previous / Next and 'Page {p} of {pages}'. It stays visible even when one page holds every file, and changing rows per page returns to page 1.
 - **AC-5** (vitest): With no files, the log shows 'No files uploaded yet.'. The File Importer also sees 'Upload a transactions file to start.', and the Approver sees 'Files appear here once a File Importer uploads them.' with no action button.
@@ -43,7 +43,9 @@ Replaces the Files and File log placeholders from the sign-in-and-app-shell epic
 
 ## Reuse notes
 
-- Use the /files and /file-log pages and role guards from the sign-in-and-app-shell epic; replace their placeholder content rather than adding routes.
-- Get the signed-in user and role from that epic's session / role helper; don't call userinfo again or add a second role check.
-- Only button, card, input and label Shadcn primitives exist; add table, select, badge, alert and tooltip with the Shadcn CLI, one at a time. Build the pager, sortable header cell and status badge under web/src/components/ for later epics to reuse.
-- Colours come from globals.css tokens only.
+- Replace the placeholder content of web/src/app/(authenticated)/files/page.tsx and file-log/page.tsx; don't add routes. Role guarding is central (`AppFrame` swaps in `PermissionDenied`), so the screens don't guard themselves.
+- Get the signed-in user and role from `useSignedInUser` + `appRoleOf`; don't call userinfo again.
+- `getFileLogs` / `getFileProcessLogs` and the other file endpoints already exist in web/src/lib/api/endpoints.ts.
+- A 401 from any data call means the session ended: send the user to sign-in through `signOut`'s sign-in redirect (architecture registry, cross-epic debt). Build this once as a shared helper the later epics reuse.
+- Existing Shadcn primitives: alert, alert-dialog, button, card, dropdown-menu, input, label. Add table, select, badge and tooltip with the Shadcn CLI, one at a time. Build the pager, sortable header cell and status badge under web/src/components/ for later epics to reuse.
+- Icons are lucide-react. Colours come from globals.css tokens only.
