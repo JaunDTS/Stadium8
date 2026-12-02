@@ -183,6 +183,80 @@ export const createImportedTransactions = (count: number): TransactionRead[] =>
     });
   });
 
+/**
+ * Records whose values need CSV escaping or show "—" on screen, with Ids starting at
+ * `CSV_EDGE_CASE_TRANSACTIONS_FIRST_ID` — clear of `createMixedTransactions()` (1–8) and
+ * `createImportedTransactions()` (101+), so all three sets combine with unique Ids.
+ * Newest TransactionDate first, all dated 2026-04-21 (after every mixed record).
+ * - Id 204: Description with a comma; Rejected with a reason containing a comma.
+ * - Id 203: Description with double quotes; Approved; Amount over 1 000.
+ * - Id 202: Description with accented letters (non-ASCII); Imported.
+ * - Id 201: Description with a line break; Imported with empty UserNote,
+ *   LastChangedUser and LastChangedDate (every decision cell shows "—").
+ */
+export const CSV_EDGE_CASE_TRANSACTIONS_FIRST_ID = 201;
+
+export const DESCRIPTION_WITH_COMMA = 'Rent, April 2026 - Unit 4B';
+export const DESCRIPTION_WITH_QUOTES = 'Invoice "INV-0042" settlement';
+export const DESCRIPTION_WITH_ACCENTS = 'Café Société Crème brûlée';
+export const DESCRIPTION_WITH_LINE_BREAK =
+  'Transfer to savings\nmonthly top-up';
+export const REJECTION_REASON_WITH_COMMA =
+  'Duplicate payment, already settled on 2026-04-18';
+
+export const createCsvEdgeCaseTransactions = (): TransactionRead[] => [
+  createRejectedTransaction({
+    Id: CSV_EDGE_CASE_TRANSACTIONS_FIRST_ID + 3,
+    FileLogId: 7,
+    FileName: 'transactions_2026-04-21.csv',
+    Reference: 'TXN-20260421-0004',
+    TransactionDate: '2026-04-21 15:40:00',
+    AccountNumber: '3003-1120-7781',
+    Description: DESCRIPTION_WITH_COMMA,
+    Amount: 8750,
+    UserNote: REJECTION_REASON_WITH_COMMA,
+    LastChangedDate: '2026-04-22 09:05:00',
+  }),
+  createApprovedTransaction({
+    Id: CSV_EDGE_CASE_TRANSACTIONS_FIRST_ID + 2,
+    FileLogId: 7,
+    FileName: 'transactions_2026-04-21.csv',
+    Reference: 'TXN-20260421-0003',
+    TransactionDate: '2026-04-21 13:10:00',
+    AccountNumber: '3003-1120-7781',
+    Description: DESCRIPTION_WITH_QUOTES,
+    Amount: 2345.5,
+    LastChangedDate: '2026-04-22 09:02:00',
+  }),
+  createTransaction({
+    Id: CSV_EDGE_CASE_TRANSACTIONS_FIRST_ID + 1,
+    FileLogId: 7,
+    FileName: 'transactions_2026-04-21.csv',
+    Reference: 'TXN-20260421-0002',
+    TransactionDate: '2026-04-21 11:25:00',
+    AccountNumber: '1001-2034-5567',
+    Description: DESCRIPTION_WITH_ACCENTS,
+    Amount: 86.4,
+    TransactionType: 'Debit',
+    Currency: 'EUR',
+    LastChangedDate: '2026-04-21 16:00:00',
+  }),
+  createTransaction({
+    Id: CSV_EDGE_CASE_TRANSACTIONS_FIRST_ID,
+    FileLogId: 7,
+    FileName: 'transactions_2026-04-21.csv',
+    Reference: 'TXN-20260421-0001',
+    TransactionDate: '2026-04-21 09:00:00',
+    AccountNumber: '2002-8841-0093',
+    Description: DESCRIPTION_WITH_LINE_BREAK,
+    Amount: 3000,
+    TransactionType: 'Credit',
+    UserNote: '',
+    LastChangedUser: '',
+    LastChangedDate: '',
+  }),
+];
+
 /** `GET /v1/transactions` body. Defaults to the mixed-status list; pass `[]` for the empty list. */
 export const createTransactionList = (
   transactions: TransactionRead[] = createMixedTransactions(),

@@ -48,7 +48,7 @@ This epic adds no back-end entities. It reads the existing transaction list and 
 - One row per exported record (the selected records, or every record matching the filters when nothing is selected), in the list's current sort order.
 - Amount has two decimals and no thousands separator.
 - A value containing `"`, `,` or a line break is wrapped in double quotes, with each `"` doubled.
-- UTF-8 with a byte-order mark, CRLF line endings.
+- UTF-8 with a byte-order mark, CRLF line endings between records (a trailing CRLF after the last record is allowed). A line break inside a value is kept as-is (a bare LF) inside the quoted value. (filled in during BUILD — the source didn't say)
 - File name `transaction-records-YYYYMMDD-HHMM.csv`.
 
 ---
