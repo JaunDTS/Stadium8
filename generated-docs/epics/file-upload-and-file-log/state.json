@@ -63,13 +63,20 @@
         "test": "Check the Processing steps table",
         "passed": false,
         "comment": "Steps looked wrong; order differed between files"
+      },
+      {
+        "kind": "summary",
+        "story": null,
+        "test": "Manual test round 3 (after contract fix)",
+        "passed": true,
+        "comment": "User answered All good on 2026-12-02"
       }
     ],
     "parkedDesignUpdate": false,
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "MANUAL-TEST",
+  "phase": "COMPLETE-ON-BRANCH",
   "stories": {
     "1": {
       "storyId": "ce1a9763-4b23-40e6-a50f-ac876e9ff5b9",

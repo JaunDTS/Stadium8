@@ -54,3 +54,7 @@
 - Mocks and tests corrected first, then the app: status map, UTC ProcessDate shown in local time, millisecond-precise step sorting, steps always open oldest first per file, one-line activity names, merged active + inactive file log.
 - Not app bugs (for the back-end team): the back-end stores each upload under its own CurrentFileName regardless of the FileName sent, and catches duplicates only during processing (ValidateFileDuplicate), not in the upload reply.
 - The quality gate's auto-fix bumped two dev-only packages in the lockfile (cross-spawn 7.0.6 → 7.1.2, ws 8.21.0 → 8.23.1).
+
+## Manual test — passed
+
+- Round 3 after the contract fix: the user confirmed everything checks out (2026-12-02).
