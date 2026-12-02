@@ -10,6 +10,8 @@ export function formatAmount(amount: number | null | undefined): string {
     return '';
   }
   const roundedMagnitude = Math.abs(amount).toFixed(2);
+  // toFixed switches to exponent notation from 1e21 up; show such a value as sent.
+  if (roundedMagnitude.includes('e')) return String(amount);
   const [wholePart, decimalPart] = roundedMagnitude.split('.');
   const groupedWholePart = wholePart.replace(THOUSANDS_BOUNDARY, ' ');
   // A tiny negative that rounds to 0.00 shows without a minus sign.

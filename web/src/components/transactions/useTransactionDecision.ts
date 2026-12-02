@@ -20,16 +20,24 @@ export interface DecisionResults {
   failures: DecisionFailure[];
 }
 
+/** A decision run in which every transaction has had its answer. */
+export interface FinishedDecision {
+  kind: DecisionKind;
+  /** The transactions the back-end accepted the decision for. */
+  decidedIds: readonly number[];
+}
+
 interface UseTransactionDecisionOptions {
   /** Runs once every transaction has had its answer (not when the session ended). */
-  onFinished: () => void;
+  onFinished: (finished: FinishedDecision) => void;
 }
 
 /**
  * Runs an approve or reject decision over a set of transactions and reports it: the
  * results (for the inline alert) and a matching toast. A toast for a partly failed
  * decision stays until dismissed; a fully successful one auto-dismisses. The navigation's
- * awaiting-decision count is reloaded after every run. A 401 sends the user to sign-in.
+ * awaiting-decision count is reloaded after every run (a no-op while the screen itself
+ * supplies the count). A 401 sends the user to sign-in.
  */
 export function useTransactionDecision({
   onFinished,
@@ -61,7 +69,7 @@ export function useTransactionDecision({
       const hasFailures = outcome.failures.length > 0;
       const title = decisionResultsTitle(
         kind,
-        outcome.decidedCount,
+        outcome.decidedIds.length,
         outcome.failures.length,
       );
       isRunningRef.current = false;
@@ -73,7 +81,7 @@ export function useTransactionDecision({
         persistent: hasFailures,
       });
       refreshAwaitingDecisionCount();
-      onFinished();
+      onFinished({ kind, decidedIds: outcome.decidedIds });
     },
     [onFinished, refreshAwaitingDecisionCount, showToast],
   );

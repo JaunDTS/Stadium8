@@ -103,10 +103,13 @@ function LastChangeDetails({ transaction }: { transaction: TransactionRead }) {
   );
 }
 
-const rowCheckboxLabelOf = (transaction: TransactionRead) =>
-  transaction.Status && !isUndecidedTransaction(transaction)
-    ? `${transaction.Reference} is ${transaction.Status} and cannot be decided again`
-    : `Select ${transaction.Reference}`;
+const rowCheckboxLabelOf = (transaction: TransactionRead) => {
+  const rowName =
+    transaction.Reference ?? `transaction ${transaction.Id ?? ''}`.trim();
+  return transaction.Status && !isUndecidedTransaction(transaction)
+    ? `${rowName} is ${transaction.Status} and cannot be decided again`
+    : `Select ${rowName}`;
+};
 
 interface TransactionsTableProps {
   /** The id of the heading that names the table. */

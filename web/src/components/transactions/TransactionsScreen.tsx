@@ -3,6 +3,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { Check, CircleAlert, ListChecks, SearchX, X } from 'lucide-react';
 
+import { useAwaitingDecisionCountFromScreen } from '@/components/app-shell/AwaitingDecisionCountContext';
 import { useSignedInUser } from '@/components/app-shell/SignedInUserContext';
 import { FilterChips } from '@/components/list/FilterChips';
 import { FilterRow } from '@/components/list/FilterRow';
@@ -23,7 +24,11 @@ import {
   TRANSACTIONS_SORT_VALUE_OF,
   TransactionsTable,
 } from '@/components/transactions/TransactionsTable';
-import { useTransactionDecision } from '@/components/transactions/useTransactionDecision';
+import { useJustDecidedTransactions } from '@/components/transactions/useJustDecidedTransactions';
+import {
+  useTransactionDecision,
+  type FinishedDecision,
+} from '@/components/transactions/useTransactionDecision';
 import { useTransactions } from '@/components/transactions/useTransactions';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -40,7 +45,10 @@ import {
   transactionFilterFields,
   type TransactionFilterKey,
 } from '@/lib/transactions/transaction-filters';
-import { isSelectableTransaction } from '@/lib/transactions/transaction-status';
+import {
+  isSelectableTransaction,
+  isUndecidedTransaction,
+} from '@/lib/transactions/transaction-status';
 import type { TransactionRead } from '@/types/api-generated';
 
 const TRANSACTION_NOUN: CountNoun = {
@@ -96,7 +104,22 @@ function transactionNounFor(count: number): string {
 export function TransactionsScreen() {
   const headingId = useId();
   const actingUserName = displayNameOf(useSignedInUser());
-  const { state, transactions, reload, refresh } = useTransactions();
+  const {
+    state,
+    transactions: loadedTransactions,
+    reload,
+    refresh,
+  } = useTransactions();
+  const { transactions, markDecided } =
+    useJustDecidedTransactions(loadedTransactions);
+  const awaitingDecisionCount = useMemo(
+    () => transactions.filter(isUndecidedTransaction).length,
+    [transactions],
+  );
+  useAwaitingDecisionCountFromScreen({
+    isLoading: state.status === 'loading',
+    count: state.status === 'loaded' ? awaitingDecisionCount : undefined,
+  });
   const filters = useTextFilters(FILTER_FIELDS);
   const matchingTransactions = useMemo(
     () => filterTransactions(transactions, filters.activeFilters),
@@ -138,12 +161,20 @@ export function TransactionsScreen() {
   const resultsAlertRef = useRef<HTMLDivElement>(null);
   const closedByDecisionRef = useRef(false);
 
-  // Every transaction has had its answer: close the dialog, start a fresh selection and
-  // re-read the list so the new statuses and last-change details show.
-  const finishDecision = () => {
+  // Every transaction has had its answer: close the dialog, start a fresh selection,
+  // show the decided ones as decided straight away and re-read the list so the
+  // back-end's statuses and last-change details replace them.
+  const finishDecision = ({ kind, decidedIds }: FinishedDecision) => {
     closedByDecisionRef.current = true;
     setIsDialogOpen(false);
     selection.clearSelection();
+    markDecided({
+      kind,
+      transactionIds: decidedIds,
+      decidedBy: actingUserName,
+      // The reason field is disabled while a run applies, so this is the reason sent.
+      userNote: kind === 'reject' ? rejectionReason.trim() : undefined,
+    });
     refresh();
   };
 

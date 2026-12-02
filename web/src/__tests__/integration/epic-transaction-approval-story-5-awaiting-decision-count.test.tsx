@@ -19,20 +19,30 @@
  *   is not announced a second time).
  * - No badge when the count is 0, and none when the list can't be loaded — the
  *   navigation renders exactly as without the feature.
+ * - On the Transactions screen the screen's own list drives the count: once a decision
+ *   run finishes, the decided transactions show as decided (not selectable, new status,
+ *   the Approver as the last change) and stop counting, even before — or without — a
+ *   successful re-read of the list. That test renders the real Transactions page inside
+ *   the frame, with the `ToastProvider` the root layout supplies.
  *
  * Only `@/lib/api/client` is mocked; navigation hooks are stubbed for jsdom.
  */
 import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 // Will fail until implemented (TDD red)
+import TransactionsPage from '@/app/(authenticated)/transactions/page';
 import { AppFrame } from '@/components/app-shell/AppFrame';
-import { get } from '@/lib/api/client';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { apiClient, get } from '@/lib/api/client';
 import type { APIError } from '@/types/api';
 import type { TransactionReadList, UserInfoRead } from '@/types/api-generated';
 // Project-wide mock data — never re-define mock data here.
+import { createDecisionResponse } from '@/mocks/data/default-response';
 import { userInfoFor } from '@/mocks/data/identity';
 import { APPROVER_ROLE_NAME } from '@/mocks/data/role';
 import {
+  APPROVER_DISPLAY_NAME,
   createApprovedTransaction,
   createMixedTransactions,
   createRejectedTransaction,
@@ -61,6 +71,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 const mockGet = get as ReturnType<typeof vi.fn>;
+const mockApiClient = apiClient as ReturnType<typeof vi.fn>;
 
 const USERINFO_PATH = '/v1/auth/userinfo';
 const TRANSACTIONS_PATH = '/v1/transactions';
@@ -177,6 +188,69 @@ describe('Epic transaction-approval, Story 5: awaiting-decision count in the nav
     ).not.toBeInTheDocument();
     expect(
       within(screen.getByRole('main')).getByText('Transactions screen content'),
+    ).toBeInTheDocument();
+  });
+
+  // AC-3
+  it('on the Transactions screen, approved transactions show as decided and the count drops straight away, even when the list cannot be re-read', async () => {
+    const user = userEvent.setup();
+    const groceriesReference =
+      createMixedTransactions().find((transaction) => transaction.Id === 8)
+        ?.Reference ?? '';
+    let hasDecided = false;
+    serveBackend(userInfoFor(APPROVER_ROLE_NAME), () =>
+      hasDecided
+        ? Promise.reject(transactionsUnavailable)
+        : Promise.resolve(createTransactionList(createMixedTransactions())),
+    );
+    mockApiClient.mockImplementation(() => {
+      hasDecided = true;
+      return Promise.resolve(createDecisionResponse({ Id: 8 }));
+    });
+
+    render(
+      <ToastProvider>
+        <AppFrame>
+          <TransactionsPage />
+        </AppFrame>
+      </ToastProvider>,
+    );
+
+    const sideNav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(
+      await within(sideNav).findByRole('link', {
+        name: /^Transactions\s*5 awaiting a decision$/,
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      await screen.findByRole('checkbox', {
+        name: `Select ${groceriesReference}`,
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Approve 1' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Approve 1 selected transaction?',
+    });
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Approve 1 transaction' }),
+    );
+
+    expect(
+      await screen.findByRole('checkbox', {
+        name: `${groceriesReference} is Approved and cannot be decided again`,
+      }),
+    ).toBeDisabled();
+    const groceriesRow = screen.getByRole('row', {
+      name: new RegExp(groceriesReference),
+    });
+    expect(
+      within(groceriesRow).getByText(APPROVER_DISPLAY_NAME),
+    ).toBeInTheDocument();
+    expect(
+      await within(sideNav).findByRole('link', {
+        name: /^Transactions\s*4 awaiting a decision$/,
+      }),
     ).toBeInTheDocument();
   });
 });

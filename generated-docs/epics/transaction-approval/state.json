@@ -20,14 +20,15 @@
       "When only some undecided transactions on a page are ticked, the header checkbox shows a dash, and clicking it ticks the rest of that page. Check that's the behaviour you expect.",
       "The name recorded as the person who made a decision is your first and last name, the same as the header (or your email if you have no name). Check that approved and rejected rows show the name you expect under Last change.",
       "If your session has ended, the menu count is simply left off rather than sending you to sign-in. The screen itself still sends you to sign-in on its next load or action. Check that's the behaviour you want.",
-      "If reloading the menu count fails after a decision, the count disappears instead of showing the old number. Check that's acceptable."
+      "If reloading the menu count fails after a decision, the count disappears instead of showing the old number. Check that's acceptable.",
+      "Right after an approve or reject, before the list refreshes, the decided rows show the current time as their last-change time. Check that it matches the back-end's own time once the list refreshes."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "BUILD",
+  "phase": "EPIC-END",
   "stories": {
     "1": {
       "storyId": "a3cb7e6a-483c-4ff5-aef3-3a8a52942e0f",
@@ -66,5 +67,5 @@
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-02T08:38:56.727Z"
+  "lastUpdated": "2026-12-02T08:50:05.788Z"
 }

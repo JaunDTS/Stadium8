@@ -1,5 +1,12 @@
 import type { StatusIntent } from '@/components/status/StatusBadge';
+import type { DecisionKind } from '@/lib/transactions/transaction-decisions';
 import type { TransactionRead } from '@/types/api-generated';
+
+/** The status the back-end gives a transaction once each decision is applied. */
+export const DECIDED_STATUS_OF: Record<DecisionKind, string> = {
+  approve: 'Approved',
+  reject: 'Rejected',
+};
 
 /** The status of a transaction no one has decided yet; Approved and Rejected are final (BR1). */
 const UNDECIDED_STATUS = 'imported';

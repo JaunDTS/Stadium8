@@ -34,3 +34,9 @@
 
 - From any screen, the Approver's 'Transactions' menu item now shows how many transactions still need a decision. Screen readers hear '{N} awaiting a decision'. The number is reloaded after every approve or reject, it disappears when nothing is waiting, and if it can't be loaded it is left off without affecting the rest of the menu.
 - Added the awaiting-decision count to the architecture registry, along with the new on-accent text colour the count pill uses.
+
+## Epic-end code review
+
+- The review fixed three small issues on its own: a Cancel click in the reject dialog could fail to register after the empty-reason message appeared; a transaction with no Reference had an unnamed checkbox; very large amounts showed garbled.
+- Fix from code review: once an approve or reject finishes, the transactions it succeeded on show as decided straight away. They have their new status and the Approver's name, and can't be ticked again. The refreshed list then replaces them, and if that refresh fails they still show as decided, so a second decision can't hit a confusing refusal from the back-end.
+- Fix from code review: on the Transactions screen the navigation's awaiting-decision count now comes from the screen's own list instead of a second request. It always matches what the screen shows, and the list is loaded once instead of twice. Other screens still load the count themselves.

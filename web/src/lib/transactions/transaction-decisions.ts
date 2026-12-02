@@ -19,7 +19,12 @@ export interface DecisionFailure {
 }
 
 export type DecisionRunOutcome =
-  | { status: 'finished'; decidedCount: number; failures: DecisionFailure[] }
+  | {
+      status: 'finished';
+      /** The transactions the back-end accepted the decision for, in the order decided. */
+      decidedIds: number[];
+      failures: DecisionFailure[];
+    }
   | { status: 'session-ended' };
 
 /** Decides one transaction; resolves with the back-end's answer or rejects with its error. */
@@ -77,7 +82,7 @@ export async function decideEachTransaction(
   targets: readonly DecisionTarget[],
   decideOne: DecideOneTransaction,
 ): Promise<DecisionRunOutcome> {
-  let decidedCount = 0;
+  const decidedIds: number[] = [];
   const failures: DecisionFailure[] = [];
 
   for (const target of targets) {
@@ -90,7 +95,7 @@ export async function decideEachTransaction(
           message: messageOfLines(response?.Messages),
         });
       } else {
-        decidedCount += 1;
+        decidedIds.push(target.id);
       }
     } catch (error) {
       if (isSessionEndedError(error)) return { status: 'session-ended' };
@@ -102,7 +107,7 @@ export async function decideEachTransaction(
     }
   }
 
-  return { status: 'finished', decidedCount, failures };
+  return { status: 'finished', decidedIds, failures };
 }
 
 /** "3 transactions approved." with " 1 transaction failed." appended when any failed. */

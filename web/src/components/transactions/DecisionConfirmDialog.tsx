@@ -115,6 +115,9 @@ export function DecisionConfirmDialog({
             ref={cancelButtonRef}
             variant="outline"
             disabled={isApplying}
+            // Keeps focus in the reason field on press, so its blur validation can't
+            // insert an error above the footer and move Cancel out from under the click.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={onCancel}
           >
             Cancel
