@@ -1,13 +1,15 @@
 'use client';
 
 import { useId, useMemo } from 'react';
-import { CircleAlert, ListChecks, SearchX } from 'lucide-react';
+import { Check, CircleAlert, ListChecks, SearchX, X } from 'lucide-react';
 
 import { FilterChips } from '@/components/list/FilterChips';
 import { FilterRow } from '@/components/list/FilterRow';
 import { ListPager } from '@/components/list/ListPager';
+import { SelectionBar } from '@/components/list/SelectionBar';
 import { TimedLoadingPlaceholder } from '@/components/list/TimedLoadingPlaceholder';
 import { useListView } from '@/components/list/useListView';
+import { useRowSelection } from '@/components/list/useRowSelection';
 import { useTextFilters } from '@/components/list/useTextFilters';
 import {
   TRANSACTIONS_DEFAULT_SORT,
@@ -24,6 +26,7 @@ import {
   transactionFilterFields,
   type TransactionFilterKey,
 } from '@/lib/transactions/transaction-filters';
+import { isSelectableTransaction } from '@/lib/transactions/transaction-status';
 
 const TRANSACTION_NOUN: CountNoun = {
   singular: 'transaction',
@@ -51,6 +54,22 @@ export function TransactionsScreen() {
     sortValueOf: TRANSACTIONS_SORT_VALUE_OF,
     defaultSort: TRANSACTIONS_DEFAULT_SORT,
   });
+
+  const selection = useRowSelection<number>();
+  // Only transactions still listed and still undecided count, so a stale key never does.
+  const selectedTransactions = useMemo(
+    () =>
+      transactions.filter(
+        (transaction) =>
+          isSelectableTransaction(transaction) &&
+          selection.selectedKeys.has(transaction.Id),
+      ),
+    [transactions, selection.selectedKeys],
+  );
+  const selectableIdsOnPage = listView.visibleRows
+    .filter(isSelectableTransaction)
+    .map((transaction) => transaction.Id);
+  const selectedCount = selectedTransactions.length;
 
   // Changing any filter returns the list to page 1.
   const changeFilter = (key: TransactionFilterKey, value: string) => {
@@ -85,6 +104,24 @@ export function TransactionsScreen() {
         onValueChange={changeFilter}
         onClearAll={clearAllFilters}
       />
+
+      {state.status === 'loaded' && hasTransactions && (
+        <SelectionBar
+          selectedCount={selectedCount}
+          noun={TRANSACTION_NOUN}
+          nothingSelectedText="Select transactions to approve or reject them."
+          onClearSelection={selection.clearSelection}
+        >
+          <Button disabled={selectedCount === 0}>
+            <Check aria-hidden="true" />
+            {selectedCount === 0 ? 'Approve' : `Approve ${selectedCount}`}
+          </Button>
+          <Button variant="destructive" disabled={selectedCount === 0}>
+            <X aria-hidden="true" />
+            {selectedCount === 0 ? 'Reject' : `Reject ${selectedCount}`}
+          </Button>
+        </SelectionBar>
+      )}
 
       <div className="space-y-3">
         {state.status === 'loading' && (
@@ -141,6 +178,12 @@ export function TransactionsScreen() {
             transactions={listView.visibleRows}
             sort={listView.sort}
             onSort={listView.sortBy}
+            isSelected={selection.isSelected}
+            onSelectedChange={selection.setSelected}
+            pageSelectionState={selection.pageSelectionStateOf(
+              selectableIdsOnPage,
+            )}
+            onTogglePage={() => selection.togglePage(selectableIdsOnPage)}
           />
         )}
 

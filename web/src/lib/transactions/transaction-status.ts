@@ -27,3 +27,10 @@ export function transactionStatusIntentOf(
 export function isUndecidedTransaction(transaction: TransactionRead): boolean {
   return normalisedStatus(transaction.Status) === UNDECIDED_STATUS;
 }
+
+/** Whether the transaction can be selected for a decision: undecided, with an Id to send (BR1, BR10). */
+export function isSelectableTransaction(
+  transaction: TransactionRead,
+): transaction is TransactionRead & { Id: number } {
+  return transaction.Id !== undefined && isUndecidedTransaction(transaction);
+}

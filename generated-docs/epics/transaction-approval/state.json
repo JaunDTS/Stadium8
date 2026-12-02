@@ -16,7 +16,8 @@
       "Verify the list holds every transaction: the app assumes a single request returns all transactions from every file. If the back-end only returns a first batch, some transactions would be missing from the list, the filters and the menu count.",
       "Verify a successful approval or rejection shows as done: the app assumes the back-end answers a successful decision with a message that isn't marked as an error. If it marks successes differently, the app could report a decision that went through as failed.",
       "After about 3 seconds of loading, the Transactions screen shows \"Still loading transactions…\". This wording wasn't designed; check it reads right to you.",
-      "Sorting by \"Last change\" orders decided transactions by when they were decided. Transactions still awaiting a decision always go to the bottom. Check this is the order you'd expect."
+      "Sorting by \"Last change\" orders decided transactions by when they were decided. Transactions still awaiting a decision always go to the bottom. Check this is the order you'd expect.",
+      "When only some undecided transactions on a page are ticked, the header checkbox shows a dash, and clicking it ticks the rest of that page. Check that's the behaviour you expect."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
@@ -34,10 +35,10 @@
     },
     "2": {
       "storyId": "beba61fb-74df-47e4-abf7-33d95f5cff42",
-      "status": "pending",
+      "status": "complete",
       "e2eStatus": "deferred",
-      "startedAt": null,
-      "completedAt": null
+      "startedAt": "2026-12-02T08:14:14.585Z",
+      "completedAt": "2026-12-02T08:19:56.122Z"
     },
     "3": {
       "storyId": "bc048bf4-5bfd-403e-aef1-26119da1f3db",
@@ -62,5 +63,5 @@
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-02T08:13:04.957Z"
+  "lastUpdated": "2026-12-02T08:19:56.122Z"
 }

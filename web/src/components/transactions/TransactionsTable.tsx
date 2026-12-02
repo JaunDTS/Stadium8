@@ -2,11 +2,14 @@
 
 import { SortableTableHead } from '@/components/list/SortableTableHead';
 import { TruncatedText } from '@/components/list/TruncatedText';
+import type { PageSelectionState } from '@/components/list/useRowSelection';
 import { StatusBadge } from '@/components/status/StatusBadge';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Table,
   TableBody,
   TableCell,
+  TableHead,
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
@@ -14,9 +17,11 @@ import { formatAmount } from '@/lib/format/amount';
 import { formatDateTime, parseBackendDateTime } from '@/lib/format/date-time';
 import type { SortState, SortValue } from '@/lib/list/sorting';
 import {
+  isSelectableTransaction,
   isUndecidedTransaction,
   transactionStatusIntentOf,
 } from '@/lib/transactions/transaction-status';
+import { cn } from '@/lib/utils';
 import type { TransactionRead } from '@/types/api-generated';
 
 export type TransactionsColumn =
@@ -98,6 +103,11 @@ function LastChangeDetails({ transaction }: { transaction: TransactionRead }) {
   );
 }
 
+const rowCheckboxLabelOf = (transaction: TransactionRead) =>
+  transaction.Status && !isUndecidedTransaction(transaction)
+    ? `${transaction.Reference} is ${transaction.Status} and cannot be decided again`
+    : `Select ${transaction.Reference}`;
+
 interface TransactionsTableProps {
   /** The id of the heading that names the table. */
   labelledBy: string;
@@ -105,24 +115,45 @@ interface TransactionsTableProps {
   transactions: readonly TransactionRead[];
   sort: SortState<TransactionsColumn>;
   onSort: (column: TransactionsColumn) => void;
+  isSelected: (transactionId: number) => boolean;
+  onSelectedChange: (transactionId: number, selected: boolean) => void;
+  /** The header checkbox's state for the selectable rows on this page. */
+  pageSelectionState: PageSelectionState;
+  /** Selects or clears every selectable row on this page. */
+  onTogglePage: () => void;
 }
 
 /**
- * The Approver's transactions table: every data column sortable, amounts with two
- * decimals and space-separated thousands, account numbers in full (R20), types as the
- * back-end sends them, status badges and the latest change on each row.
+ * The Approver's transactions table: a selection checkbox on every row (undecided rows
+ * only), every data column sortable, amounts with two decimals and space-separated
+ * thousands, account numbers in full (R20), types as the back-end sends them, status
+ * badges and the latest change on each row.
  */
 export function TransactionsTable({
   labelledBy,
   transactions,
   sort,
   onSort,
+  isSelected,
+  onSelectedChange,
+  pageSelectionState,
+  onTogglePage,
 }: TransactionsTableProps) {
+  const pageHasSelectableRows = transactions.some(isSelectableTransaction);
+
   return (
     <div className="overflow-hidden rounded-md border">
       <Table aria-labelledby={labelledBy} className="min-w-[1360px]">
         <TableHeader className="bg-muted">
           <TableRow className="hover:bg-transparent">
+            <TableHead className="w-10">
+              <Checkbox
+                aria-label="Select all undecided transactions on this page"
+                checked={pageSelectionState}
+                disabled={!pageHasSelectableRows}
+                onCheckedChange={onTogglePage}
+              />
+            </TableHead>
             {COLUMNS.map((column) => (
               <SortableTableHead
                 key={column.key}
@@ -137,51 +168,75 @@ export function TransactionsTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {transactions.map((transaction, rowIndex) => (
-            <TableRow
-              key={transaction.Id ?? `row-${rowIndex}`}
-              className="even:bg-muted"
-            >
-              <TableCell className="font-semibold tabular-nums">
-                {transaction.Reference}
-              </TableCell>
-              <TableCell className="tabular-nums">
-                {formatDateTime(transaction.TransactionDate)}
-              </TableCell>
-              <TableCell>
-                <TruncatedText
-                  text={transaction.FileName}
-                  className="max-w-48"
-                />
-              </TableCell>
-              <TableCell className="tabular-nums">
-                {transaction.AccountNumber}
-              </TableCell>
-              <TableCell>
-                <TruncatedText
-                  text={transaction.Description}
-                  className="max-w-60"
-                />
-              </TableCell>
-              <TableCell>{transaction.TransactionType}</TableCell>
-              <TableCell>{transaction.Currency}</TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatAmount(transaction.Amount)}
-              </TableCell>
-              <TableCell>
-                {transaction.Status && (
-                  <StatusBadge
-                    intent={transactionStatusIntentOf(transaction.Status)}
-                  >
-                    {transaction.Status}
-                  </StatusBadge>
-                )}
-              </TableCell>
-              <TableCell className="min-w-56 whitespace-normal">
-                <LastChangeDetails transaction={transaction} />
-              </TableCell>
-            </TableRow>
-          ))}
+          {transactions.map((transaction, rowIndex) => {
+            const isSelectable = isSelectableTransaction(transaction);
+            const isRowSelected = isSelectable && isSelected(transaction.Id);
+            return (
+              <TableRow
+                key={transaction.Id ?? `row-${rowIndex}`}
+                className={
+                  isRowSelected
+                    ? 'bg-primary/12 hover:bg-primary/12'
+                    : 'even:bg-muted'
+                }
+              >
+                <TableCell
+                  className={cn(
+                    isRowSelected && 'shadow-[inset_3px_0_0_0_var(--primary)]',
+                  )}
+                >
+                  <Checkbox
+                    aria-label={rowCheckboxLabelOf(transaction)}
+                    checked={isRowSelected}
+                    disabled={!isSelectable}
+                    onCheckedChange={(checked) => {
+                      if (isSelectable) {
+                        onSelectedChange(transaction.Id, checked === true);
+                      }
+                    }}
+                  />
+                </TableCell>
+                <TableCell className="font-semibold tabular-nums">
+                  {transaction.Reference}
+                </TableCell>
+                <TableCell className="tabular-nums">
+                  {formatDateTime(transaction.TransactionDate)}
+                </TableCell>
+                <TableCell>
+                  <TruncatedText
+                    text={transaction.FileName}
+                    className="max-w-48"
+                  />
+                </TableCell>
+                <TableCell className="tabular-nums">
+                  {transaction.AccountNumber}
+                </TableCell>
+                <TableCell>
+                  <TruncatedText
+                    text={transaction.Description}
+                    className="max-w-60"
+                  />
+                </TableCell>
+                <TableCell>{transaction.TransactionType}</TableCell>
+                <TableCell>{transaction.Currency}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatAmount(transaction.Amount)}
+                </TableCell>
+                <TableCell>
+                  {transaction.Status && (
+                    <StatusBadge
+                      intent={transactionStatusIntentOf(transaction.Status)}
+                    >
+                      {transaction.Status}
+                    </StatusBadge>
+                  )}
+                </TableCell>
+                <TableCell className="min-w-56 whitespace-normal">
+                  <LastChangeDetails transaction={transaction} />
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>

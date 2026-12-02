@@ -13,3 +13,8 @@
 - The Transactions screen is now real: one list of every transaction from every file, newest first, with Reference, Description and File name filters that narrow it as you type and go back to page 1. It has removable chips when nothing matches, a delayed loading skeleton with a still-loading message after 3 seconds, and an error with Try again.
 - Updated the brief: the date/type display question is now marked settled (dates as YYYY-MM-DD HH:mm, types as the back-end sends them), and workflow W1 now names the user-requested File name filter.
 - The filter row, filter chips, amount formatter, loading placeholder and transactions loader are built as shared pieces and recorded in the architecture registry for the Transaction records epic to reuse.
+
+## Story 2: Select transactions
+
+- Approvers can now tick undecided transactions on the Transactions screen. Approved and Rejected rows have a greyed-out checkbox that says they can't be decided again. The header checkbox ticks or clears every undecided row on the page.
+- The new selection bar says how many transactions are selected and has 'Clear selection' and the Approve / Reject buttons (greyed out until something is ticked). Ticks are kept through filter, sort and page changes. The bar and the selection logic are shared pieces, recorded in the architecture registry for the Transaction records epic.
