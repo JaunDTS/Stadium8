@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
+import { AwaitingDecisionCountProvider } from '@/components/app-shell/AwaitingDecisionCountContext';
 import { NoRoleMessage } from '@/components/app-shell/NoRoleMessage';
 import { PermissionDenied } from '@/components/app-shell/PermissionDenied';
 import { SideNav } from '@/components/app-shell/SideNav';
@@ -100,48 +101,55 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <TopBar user={signedInUser} />
-      <div className="flex flex-1 flex-col md:flex-row">
-        {signedInUser && signedInRole && <SideNav user={signedInUser} />}
-        <main className="min-w-0 flex-1 px-8 pt-7 pb-14">
-          {sessionCheck.status === 'checking' && (
-            <p role="status" className="text-muted-foreground">
-              Checking your sign-in…
-            </p>
-          )}
-          {sessionCheck.status === 'unavailable' && (
-            <Alert variant="destructive" className="max-w-xl">
-              <AlertDescription>
-                <p>
-                  We couldn&apos;t confirm your sign-in. Check your connection
-                  and try again.
-                </p>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={retrySessionCheck}
-                >
-                  Try again
-                </Button>
-              </AlertDescription>
-            </Alert>
-          )}
-          {signedInUser &&
-            (signedInRole ? (
-              <SignedInUserProvider value={signedInUser}>
-                {deniedScreen ? (
-                  <PermissionDenied
-                    screenName={deniedScreen}
-                    user={signedInUser}
-                  />
-                ) : (
-                  children
-                )}
-              </SignedInUserProvider>
-            ) : (
-              <NoRoleMessage />
-            ))}
-        </main>
-      </div>
+      <AwaitingDecisionCountProvider
+        isEnabled={
+          signedInRole !== undefined &&
+          canUseScreen(signedInRole, 'Transactions')
+        }
+      >
+        <div className="flex flex-1 flex-col md:flex-row">
+          {signedInUser && signedInRole && <SideNav user={signedInUser} />}
+          <main className="min-w-0 flex-1 px-8 pt-7 pb-14">
+            {sessionCheck.status === 'checking' && (
+              <p role="status" className="text-muted-foreground">
+                Checking your sign-in…
+              </p>
+            )}
+            {sessionCheck.status === 'unavailable' && (
+              <Alert variant="destructive" className="max-w-xl">
+                <AlertDescription>
+                  <p>
+                    We couldn&apos;t confirm your sign-in. Check your connection
+                    and try again.
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={retrySessionCheck}
+                  >
+                    Try again
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
+            {signedInUser &&
+              (signedInRole ? (
+                <SignedInUserProvider value={signedInUser}>
+                  {deniedScreen ? (
+                    <PermissionDenied
+                      screenName={deniedScreen}
+                      user={signedInUser}
+                    />
+                  ) : (
+                    children
+                  )}
+                </SignedInUserProvider>
+              ) : (
+                <NoRoleMessage />
+              ))}
+          </main>
+        </div>
+      </AwaitingDecisionCountProvider>
     </div>
   );
 }

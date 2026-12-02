@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 
+import { useAwaitingDecisionCount } from '@/components/app-shell/AwaitingDecisionCountContext';
 import { useToast } from '@/contexts/ToastContext';
 import { leaveAppBecauseSessionEnded } from '@/lib/auth/sign-out';
 import {
@@ -27,13 +28,14 @@ interface UseTransactionDecisionOptions {
 /**
  * Runs an approve or reject decision over a set of transactions and reports it: the
  * results (for the inline alert) and a matching toast. A toast for a partly failed
- * decision stays until dismissed; a fully successful one auto-dismisses. A 401 sends the
- * user to sign-in.
+ * decision stays until dismissed; a fully successful one auto-dismisses. The navigation's
+ * awaiting-decision count is reloaded after every run. A 401 sends the user to sign-in.
  */
 export function useTransactionDecision({
   onFinished,
 }: UseTransactionDecisionOptions) {
   const { showToast } = useToast();
+  const { refresh: refreshAwaitingDecisionCount } = useAwaitingDecisionCount();
   const [isApplying, setIsApplying] = useState(false);
   const [results, setResults] = useState<DecisionResults | null>(null);
   // Guards against a second run starting before React re-renders with `isApplying`.
@@ -70,9 +72,10 @@ export function useTransactionDecision({
         title,
         persistent: hasFailures,
       });
+      refreshAwaitingDecisionCount();
       onFinished();
     },
-    [onFinished, showToast],
+    [onFinished, refreshAwaitingDecisionCount, showToast],
   );
 
   const dismissResults = useCallback(() => setResults(null), []);

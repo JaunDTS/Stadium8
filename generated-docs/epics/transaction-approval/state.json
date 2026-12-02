@@ -18,7 +18,9 @@
       "After about 3 seconds of loading, the Transactions screen shows \"Still loading transactions…\". This wording wasn't designed; check it reads right to you.",
       "Sorting by \"Last change\" orders decided transactions by when they were decided. Transactions still awaiting a decision always go to the bottom. Check this is the order you'd expect.",
       "When only some undecided transactions on a page are ticked, the header checkbox shows a dash, and clicking it ticks the rest of that page. Check that's the behaviour you expect.",
-      "The name recorded as the person who made a decision is your first and last name, the same as the header (or your email if you have no name). Check that approved and rejected rows show the name you expect under Last change."
+      "The name recorded as the person who made a decision is your first and last name, the same as the header (or your email if you have no name). Check that approved and rejected rows show the name you expect under Last change.",
+      "If your session has ended, the menu count is simply left off rather than sending you to sign-in. The screen itself still sends you to sign-in on its next load or action. Check that's the behaviour you want.",
+      "If reloading the menu count fails after a decision, the count disappears instead of showing the old number. Check that's acceptable."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
@@ -57,12 +59,12 @@
     },
     "5": {
       "storyId": "a59333dd-bd5b-4bd6-8338-bd2f9e2a3441",
-      "status": "in-progress",
+      "status": "complete",
       "e2eStatus": "deferred",
       "startedAt": "2026-12-02T08:33:29.576Z",
-      "completedAt": null
+      "completedAt": "2026-12-02T08:38:56.727Z"
     }
   },
   "halt": null,
-  "lastUpdated": "2026-12-02T08:33:29.576Z"
+  "lastUpdated": "2026-12-02T08:38:56.727Z"
 }

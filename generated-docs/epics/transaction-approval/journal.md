@@ -29,3 +29,8 @@
 
 - Approvers can now reject their selection. 'Reject {N}' opens the same confirmation as approval, plus a required 'Rejection reason' box with the hint 'Explain why these transactions are rejected'. Leaving it empty shows 'Enter a rejection reason.', and confirming without a reason moves the cursor back to the box. Each transaction is then rejected one at a time with the same trimmed reason, and the results message and toast work the same as for approval.
 - The rejection-reason box is a shared piece and is recorded in the architecture registry. The Shadcn text area primitive was added.
+
+## Story 5: Awaiting-decision count in the navigation
+
+- From any screen, the Approver's 'Transactions' menu item now shows how many transactions still need a decision. Screen readers hear '{N} awaiting a decision'. The number is reloaded after every approve or reject, it disappears when nothing is waiting, and if it can't be loaded it is left off without affecting the rest of the menu.
+- Added the awaiting-decision count to the architecture registry, along with the new on-accent text colour the count pill uses.
