@@ -16,14 +16,15 @@
       "When the records take more than 3 seconds to load, the screen says \"Still loading transaction records…\" (the design didn't give this wording).",
       "A failed export's message stays on screen until you dismiss it, rather than fading after 6 seconds.",
       "Open an exported file in your spreadsheet program: accented letters, descriptions with commas or quotes, and the description with a line break each stay intact in their own cell.",
-      "After a filtered export the filters stay as they were, so the button still offers \"Export N filtered to CSV\" (the filters are not cleared)."
+      "After a filtered export the filters stay as they were, so the button still offers \"Export N filtered to CSV\" (the filters are not cleared).",
+      "Open an exported CSV in your spreadsheet program: a description starting with = (or +, -, @) shows as plain text, possibly with a visible apostrophe in front."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "BUILD",
+  "phase": "EPIC-END",
   "stories": {
     "1": {
       "storyId": "f913c77e-609a-4ebe-a5e0-42596ff1cc45",

@@ -1,4 +1,4 @@
-import { csvTextOf } from '@/lib/csv/csv-text';
+import { csvTextOf, formulaSafeCsvText } from '@/lib/csv/csv-text';
 import type { TransactionRead } from '@/types/api-generated';
 
 /** The exported columns, in the file's order (brief § Data Model, CSV export row). */
@@ -19,12 +19,15 @@ const CSV_COLUMNS = [
 
 type CsvColumn = (typeof CSV_COLUMNS)[number];
 
-/** Amount with two decimals and no thousands separator; every other value as returned. */
+/**
+ * Amount with two decimals and no thousands separator; every other value as returned,
+ * except that text a spreadsheet would run as a formula gets a leading apostrophe.
+ */
 function csvValueOf(record: TransactionRead, column: CsvColumn): string {
   if (column === 'Amount') {
     return typeof record.Amount === 'number' ? record.Amount.toFixed(2) : '';
   }
-  return record[column] ?? '';
+  return formulaSafeCsvText(record[column] ?? '');
 }
 
 /**

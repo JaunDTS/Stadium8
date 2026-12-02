@@ -33,6 +33,9 @@
  * - Success → toast "{N} transaction(s) exported to transaction-records-YYYYMMDD-HHMM.csv."
  *   and the selection clears. Failure (e.g. `URL.createObjectURL` throws) → a toast whose
  *   text starts "Export failed: " followed by the error's message; the selection is kept.
+ * - The saved file's text (read from the Blob given to `URL.createObjectURL`) starts every
+ *   text value beginning with `=`, `+`, `-`, `@`, a tab or a carriage return with an
+ *   apostrophe, before CSV quoting; Amount is never prefixed (brief § Data Model).
  *
  * Only `@/lib/api/client` is mocked; navigation hooks are stubbed for jsdom.
  */
@@ -51,6 +54,7 @@ import type { TransactionRead } from '@/types/api-generated';
 import { userInfoFor } from '@/mocks/data/identity';
 import { APPROVER_ROLE_NAME } from '@/mocks/data/role';
 import {
+  createFormulaLikeTransactions,
   createImportedTransactions,
   createTransactionList,
 } from '@/mocks/data/transaction';
@@ -115,6 +119,24 @@ const answerTransactionsWith = (transactions?: TransactionRead[]) => {
 /** Stands in for the browser's Blob URL store when the export hands the file over. */
 const handOverFilesWith = (createObjectUrl: () => string) => {
   URL.createObjectURL = vi.fn(createObjectUrl);
+};
+
+/** The text of the one file handed to the browser, without its UTF-8 byte-order mark. */
+const exportedFileText = async () => {
+  const savedFiles = vi
+    .mocked(URL.createObjectURL)
+    .mock.calls.map(([handedOverFile]) => handedOverFile);
+  expect(savedFiles).toHaveLength(1);
+  const [exportedFile] = savedFiles;
+  expect(exportedFile).toBeInstanceOf(Blob);
+  // jsdom's Blob has no text(); FileReader is its way to read one.
+  const fileText = await new Promise<string>((resolve, reject) => {
+    const fileReader = new FileReader();
+    fileReader.onload = () => resolve(String(fileReader.result));
+    fileReader.onerror = () => reject(fileReader.error);
+    fileReader.readAsText(exportedFile as Blob, 'utf-8');
+  });
+  return fileText.replace(/^﻿/, '');
 };
 
 const renderTransactionRecordsScreen = () =>
@@ -290,6 +312,37 @@ describe('Epic transaction-records-export, Story 2: Export selected records to C
       ),
     ).toBeInTheDocument();
     expect(exportButtonWhenFileHandedOver).toBe('Exporting… (disabled)');
+  });
+
+  // Brief § Data Model — formula protection (decided at the epic-end review)
+  it('writes text that a spreadsheet would run as a formula with a leading apostrophe, and leaves Amount as a plain number', async () => {
+    answerTransactionsWith(createFormulaLikeTransactions());
+    const user = userEvent.setup();
+
+    renderTransactionRecordsScreen();
+
+    await waitForRecords('TXN-20260422-0003');
+    await user.click(
+      screen.getByRole('checkbox', { name: SELECT_ALL_ON_PAGE_LABEL }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Export 3 to CSV' }));
+
+    expect(
+      await screen.findByText(
+        new RegExp(
+          `^3 transactions exported to ${EXPORT_FILE_NAME_PATTERN}\\.$`,
+        ),
+      ),
+    ).toBeInTheDocument();
+    expect(await exportedFileText()).toBe(
+      [
+        'Reference,TransactionDate,FileName,AccountNumber,Description,TransactionType,Currency,Amount,Status,UserNote,LastChangedUser,LastChangedDate',
+        `TXN-20260422-0003,2026-04-22 11:00:00,transactions_2026-04-22.csv,1001-2034-5567,"'=HYPERLINK(""http://example.test"",""Refund"")",Debit,ZAR,10.00,Imported,,John Doe,2026-04-22 12:00:00`,
+        "'@TXN-20260422-0002,2026-04-22 10:00:00,transactions_2026-04-22.csv,1001-2034-5567,'+27 11 555 0100 airtime,Debit,ZAR,25.00,Rejected,'-1 day late,Sarah Naidoo,2026-04-22 13:00:00",
+        "TXN-20260422-0001,2026-04-22 09:00:00,transactions_2026-04-22.csv,1001-2034-5567,'\tReversal memo,Credit,ZAR,-45.50,Imported,,John Doe,2026-04-22 12:00:00",
+        '',
+      ].join('\r\n'),
+    );
   });
 
   // AC-5

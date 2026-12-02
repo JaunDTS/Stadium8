@@ -257,6 +257,60 @@ export const createCsvEdgeCaseTransactions = (): TransactionRead[] => [
   }),
 ];
 
+/**
+ * Records whose text a spreadsheet would run as a formula (CSV formula injection), with
+ * Ids starting at `FORMULA_LIKE_TRANSACTIONS_FIRST_ID` — clear of every other set, so they
+ * combine with unique Ids. Newest TransactionDate first, all dated 2026-04-22.
+ * - Id 303: Description starting with `=` that also holds quotes and commas; Imported.
+ * - Id 302: Reference starting with `@`, Description starting with `+`; Rejected with a
+ *   reason starting with `-`.
+ * - Id 301: Description starting with a tab; a reversal with a negative Amount (a number,
+ *   not text, so it is never treated as a formula).
+ */
+export const FORMULA_LIKE_TRANSACTIONS_FIRST_ID = 301;
+
+export const DESCRIPTION_STARTING_WITH_EQUALS =
+  '=HYPERLINK("http://example.test","Refund")';
+export const REFERENCE_STARTING_WITH_AT = '@TXN-20260422-0002';
+export const DESCRIPTION_STARTING_WITH_PLUS = '+27 11 555 0100 airtime';
+export const REJECTION_REASON_STARTING_WITH_MINUS = '-1 day late';
+export const DESCRIPTION_STARTING_WITH_TAB = '\tReversal memo';
+
+export const createFormulaLikeTransactions = (): TransactionRead[] => [
+  createTransaction({
+    Id: FORMULA_LIKE_TRANSACTIONS_FIRST_ID + 2,
+    FileLogId: 8,
+    FileName: 'transactions_2026-04-22.csv',
+    Reference: 'TXN-20260422-0003',
+    TransactionDate: '2026-04-22 11:00:00',
+    Description: DESCRIPTION_STARTING_WITH_EQUALS,
+    Amount: 10,
+    LastChangedDate: '2026-04-22 12:00:00',
+  }),
+  createRejectedTransaction({
+    Id: FORMULA_LIKE_TRANSACTIONS_FIRST_ID + 1,
+    FileLogId: 8,
+    FileName: 'transactions_2026-04-22.csv',
+    Reference: REFERENCE_STARTING_WITH_AT,
+    TransactionDate: '2026-04-22 10:00:00',
+    Description: DESCRIPTION_STARTING_WITH_PLUS,
+    Amount: 25,
+    UserNote: REJECTION_REASON_STARTING_WITH_MINUS,
+    LastChangedDate: '2026-04-22 13:00:00',
+  }),
+  createTransaction({
+    Id: FORMULA_LIKE_TRANSACTIONS_FIRST_ID,
+    FileLogId: 8,
+    FileName: 'transactions_2026-04-22.csv',
+    Reference: 'TXN-20260422-0001',
+    TransactionDate: '2026-04-22 09:00:00',
+    Description: DESCRIPTION_STARTING_WITH_TAB,
+    Amount: -45.5,
+    TransactionType: 'Credit',
+    LastChangedDate: '2026-04-22 12:00:00',
+  }),
+];
+
 /** `GET /v1/transactions` body. Defaults to the mixed-status list; pass `[]` for the empty list. */
 export const createTransactionList = (
   transactions: TransactionRead[] = createMixedTransactions(),

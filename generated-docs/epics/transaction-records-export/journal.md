@@ -19,3 +19,10 @@
 ## Story 3: Export filtered records to CSV
 
 - The Transaction records export button now has a third state. With nothing ticked and a Reference or Description filter in use, it reads 'Export N filtered to CSV' and saves every matching record across all pages, in the order shown on screen. Ticking any record switches it back to exporting only the ticked ones.
+
+## Final checks — code review
+
+- Exported CSV files now protect against spreadsheet formula injection (user decision): any text value that starts with =, +, -, @, a tab or a carriage return gets a leading apostrophe, so Excel shows it as text instead of running it. Amount stays a plain number. Applies to both selected and filtered exports. Brief § Data Model updated.
+- The saved file's temporary link is now kept for 40 seconds, so browsers that read it late (Safari, older Firefox) still save the file.
+- A record with a blank Reference gets a checkbox label "Select transaction {Id} for export".
+- Kept as planned (brief BR8): a record ticked while an export is running is cleared when the export succeeds, even though it wasn't in that file. The export button is disabled during an export, so this is a narrow edge.

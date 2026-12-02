@@ -4,7 +4,10 @@
  */
 
 /** Written first so spreadsheet programs read the file as UTF-8 (accented letters intact). */
-const UTF8_BYTE_ORDER_MARK = '﻿';
+const UTF8_BYTE_ORDER_MARK = '\uFEFF';
+
+/** How long the file's object URL stays valid after the download link is clicked. */
+const OBJECT_URL_LIFETIME_MS = 40_000;
 
 interface TextFileDownload {
   fileName: string;
@@ -35,7 +38,11 @@ export function downloadTextFile({
     downloadLink.click();
   } finally {
     downloadLink.remove();
-    // Released once the browser has taken the file from the link's click.
-    window.setTimeout(() => URL.revokeObjectURL(fileUrl), 0);
+    // Some browsers (Safari, older Firefox) read the object URL after click() returns, so
+    // it is released only once the download has surely started.
+    window.setTimeout(
+      () => URL.revokeObjectURL(fileUrl),
+      OBJECT_URL_LIFETIME_MS,
+    );
   }
 }

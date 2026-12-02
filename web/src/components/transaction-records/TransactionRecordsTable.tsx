@@ -97,7 +97,8 @@ function DecisionDetail({ text }: { text: string | undefined }) {
 
 const rowCheckboxLabelOf = (transaction: TransactionRead) => {
   const rowName =
-    transaction.Reference ?? `transaction ${transaction.Id ?? ''}`.trim();
+    transaction.Reference?.trim() ||
+    `transaction ${transaction.Id ?? ''}`.trim();
   return `Select ${rowName} for export`;
 };
 
