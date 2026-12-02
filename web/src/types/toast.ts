@@ -30,6 +30,8 @@ export interface ToastOptions {
   title: string;
   message?: string;
   duration?: number;
+  /** Stays until the user dismisses it (no auto-dismiss), e.g. a warning that needs acknowledging. */
+  persistent?: boolean;
   dismissible?: boolean;
   onClick?: () => void;
 }

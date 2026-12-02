@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Eye, FileText, ListChecks, type LucideIcon } from 'lucide-react';
 
+import { useAwaitingDecisionCount } from '@/components/app-shell/AwaitingDecisionCountContext';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import {
   appRoleOf,
@@ -22,11 +24,28 @@ const SCREEN_ICONS: Record<ScreenName, LucideIcon> = {
 };
 
 /**
+ * The "Transactions" item's pill with the number of transactions awaiting a decision
+ * (R19). Screen readers hear "{N} awaiting a decision" instead of the bare number. Left
+ * off when nothing is waiting or the count isn't known.
+ */
+function AwaitingDecisionBadge({ count }: { count: number | undefined }) {
+  if (count === undefined || count === 0) return null;
+  return (
+    <Badge className="bg-link text-link-foreground tabular-nums">
+      <span aria-hidden="true">{count}</span>
+      <span className="sr-only">{`${count} awaiting a decision`}</span>
+    </Badge>
+  );
+}
+
+/**
  * The side navigation: the user's role label, then one link per screen their role can
- * use (BR3). The link for the screen being shown is marked as the current page.
+ * use (BR3). The link for the screen being shown is marked as the current page, and the
+ * "Transactions" link carries the awaiting-decision count.
  */
 export function SideNav({ user }: { user: UserInfoRead }) {
   const pathname = usePathname();
+  const { count: awaitingDecisionCount } = useAwaitingDecisionCount();
   const appRole = appRoleOf(user);
   if (!appRole) return null;
 
@@ -55,8 +74,10 @@ export function SideNav({ user }: { user: UserInfoRead }) {
                 )}
               >
                 <ScreenIcon aria-hidden="true" className="size-4 shrink-0" />
-                {/* flex-1 leaves room on the right for the Transactions awaiting-decision badge. */}
                 <span className="flex-1">{screenName}</span>
+                {screenName === 'Transactions' && (
+                  <AwaitingDecisionBadge count={awaitingDecisionCount} />
+                )}
               </Link>
             </li>
           );

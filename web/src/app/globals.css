@@ -52,6 +52,7 @@
   --color-brand-avatar: var(--brand-avatar);
   --color-brand-avatar-foreground: var(--brand-avatar-foreground);
   --color-link: var(--link);
+  --color-link-foreground: var(--link-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -140,6 +141,7 @@
   --brand-avatar-foreground: #f5f9fb; /* 17.46:1 */
   /* Accent: links, active sort arrow, count pill. */
   --link: #305264; /* 8.34:1 on background, 7.54:1 on surface */
+  --link-foreground: #f5f9fb; /* on-accent text, e.g. the nav count pill: 7.87:1 */
 
   --sidebar: #f0f4f7;
   --sidebar-foreground: #212529; /* 13.94:1 */

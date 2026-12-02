@@ -107,7 +107,7 @@ Local-to-inventory mapping: R1–R21 = inventory R32–R49 and R51–R53, in ord
 
 **W1 — Find transactions**
 1. The Approver opens "Transactions" from the nav. The list shows transactions from every file, newest Date first, with a footer pager (default 20 rows).
-2. The Approver types in "Reference" and/or "Description". The list narrows as they type (case-insensitive "contains" on the trimmed value) and returns to page 1.
+2. The Approver types in "Reference", "Description" and/or "File name" (a user-requested third filter beyond the design). The list narrows as they type (case-insensitive "contains" on the trimmed value) and returns to page 1.
 3. If nothing matches, the list says "No transactions match the filters.", shows a chip for each active filter, and offers "Clear all filters".
 
 **W2 — Approve a selection**
@@ -160,15 +160,17 @@ Local-to-inventory mapping: R1–R21 = inventory R32–R49 and R51–R53, in ord
 **Open questions (from the design digest's Uncertainties)**
 
 - **Rejection-reason placeholder.** The design gives the "Rejection reason" text area no placeholder, but the design-system standard says every field has one. Should it get one, and with what text? Until you decide, build it without a placeholder, as designed.
-- **Warning-toast persistence.** The prototype auto-dismisses the "… transaction(s) failed." warning toast after 6 seconds, and the inventory's R31 (File upload epic) says confirmations clear after 4–8 seconds. The design-system standard says warnings stay until acknowledged. Which should win for the partial-failure toast? The inline results alert stays until dismissed either way, so the failure list is never lost.
+- **Warning-toast persistence (settled).** The partial-failure warning toast stays until the Approver dismisses it (user decision recorded in the design digest); a fully successful decision's toast still auto-dismisses after 6 seconds. The inline results alert stays until dismissed either way.
 - **Still-loading message wording.** R6 calls for a still-loading message after 3 seconds, but the prototype shows only the skeleton, so the wording isn't designed. `[INFERRED]` Proposed: "Still loading transactions…". Confirm or replace.
-- **Date and transaction-type display.** The requirements put date and type display formats out of scope. The prototype shows dates as "YYYY-MM-DD HH:mm" and the type as the raw "C"/"D", the API example returns `'2025-04-30 15:00:00'` and `'Debit'`, and the sample upload file uses "2026/04/15 08:12". `[INFERRED]` Show the values exactly as the back-end returns them until a format is decided.
+- **Date and transaction-type display (settled).** Dates show as "YYYY-MM-DD HH:mm" like every other screen, falling back to the back-end's text when a date can't be read. Transaction types are shown exactly as the back-end sends them (user decisions recorded in the design digest).
 - **Name sent as `LastChangedUser`.** Which name is sent: FirstName + LastName from userinfo, the email address, or the sign-in username? The Sign-in and app frame epic settles the header display name, and this epic should send the same value. `[INFERRED]` FirstName + LastName.
 
 **Data-structure notes**
 
 - **No server-side filtering, sorting, paging or count.** `GET /v1/transactions` takes no parameters and returns every transaction. `[INFERRED]` Filtering, sorting and paging run in the browser over the full list, and the nav badge counts the `Imported` rows in that same list. After a decision, the list and badge are refreshed from the back-end.
 - **How a refused decision is reported is not specified.** The approve and reject contracts document only 200, 401 and 500 with a `DefaultResponse` (`MessageType`, `Messages[]`). It is unconfirmed whether "Transaction already processed" comes back as a 500, or as a 200 whose `MessageType` signals an error. `[INFERRED]` Treat any non-success response, or a `MessageType` that signals an error, as a failure for that transaction, and show its `Messages` text. Verify against the running back-end in BUILD.
+- **Successful decision response.** The spec doesn't say what approve/reject return on success. `[INFERRED]` A `DefaultResponse` with a non-error `MessageType` (mocked as `'Success'`, `Messages: ['Transaction updated']`); only an error response or error-type `MessageType` counts as a failure.
+- **Last change on an undecided transaction.** The spec doesn't say what `LastChangedUser` / `LastChangedDate` hold for an `Imported` transaction (mocked as the importer's name). `[INFERRED]` "Last change" still shows "Awaiting decision" for every `Imported` row, whatever those fields contain.
 - **Decisions are one call per transaction.** There is no bulk endpoint, so a bulk decision means N calls. The prototype applies them one at a time, and the dialog stays in its in-flight state until all have returned.
 
 **Do NOT carry forward to production (from the digest's "Translate, Don't Copy")**
