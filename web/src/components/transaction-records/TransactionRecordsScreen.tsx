@@ -1,41 +1,59 @@
 'use client';
 
 import { useId, useMemo } from 'react';
-import { CircleAlert, Inbox, SearchX } from 'lucide-react';
+import {
+  CircleAlert,
+  Download,
+  Inbox,
+  LoaderCircle,
+  SearchX,
+} from 'lucide-react';
 
 import { FilterChips } from '@/components/list/FilterChips';
 import { FilterRow } from '@/components/list/FilterRow';
 import { ListPager } from '@/components/list/ListPager';
+import { SelectionBar } from '@/components/list/SelectionBar';
 import { TimedLoadingPlaceholder } from '@/components/list/TimedLoadingPlaceholder';
 import { useListView } from '@/components/list/useListView';
+import { useRowSelection } from '@/components/list/useRowSelection';
 import { useTextFilters } from '@/components/list/useTextFilters';
 import {
   TRANSACTION_RECORDS_DEFAULT_SORT,
   TRANSACTION_RECORDS_SORT_VALUE_OF,
   TransactionRecordsTable,
 } from '@/components/transaction-records/TransactionRecordsTable';
+import { useTransactionRecordsExport } from '@/components/transaction-records/useTransactionRecordsExport';
 import { useTransactions } from '@/components/transactions/useTransactions';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { isAPIError } from '@/lib/api/error-messages';
 import type { CountNoun } from '@/lib/list/paging';
+import { sortRows } from '@/lib/list/sorting';
 import {
   filterTransactions,
   transactionFilterFields,
   type TransactionFilterKey,
 } from '@/lib/transactions/transaction-filters';
+import { hasTransactionId } from '@/lib/transactions/transaction-list';
+import type { TransactionRead } from '@/types/api-generated';
 
 const RECORD_NOUN: CountNoun = { singular: 'record', plural: 'records' };
+
+const TRANSACTION_NOUN: CountNoun = {
+  singular: 'transaction',
+  plural: 'transactions',
+};
 
 const FILTER_FIELDS = transactionFilterFields({ includesFileName: false });
 
 /**
- * The Approver's view-only Transaction records screen (R1–R3): every transaction from
+ * The Approver's view-only Transaction records screen (R1–R6): every transaction from
  * every file with its latest decision details, filtered by Reference and Description as
- * the user types, sorted (newest first by default) and paged in the browser. It offers
- * no approve, reject or edit control (BR1), and the page itself scrolls sideways to the
- * table's last columns.
+ * the user types, sorted (newest first by default) and paged in the browser. Any record
+ * can be selected, whatever its status, and the selection exported to one CSV file. It
+ * offers no approve, reject or edit control (BR1), and the page itself scrolls sideways
+ * to the table's last columns.
  */
 export function TransactionRecordsScreen() {
   const headingId = useId();
@@ -51,6 +69,43 @@ export function TransactionRecordsScreen() {
     sortValueOf: TRANSACTION_RECORDS_SORT_VALUE_OF,
     defaultSort: TRANSACTION_RECORDS_DEFAULT_SORT,
   });
+
+  // BR2, BR5: every record can be selected, and the selection survives filtering and
+  // paging. Only records still in the loaded list count, so a stale key never does.
+  const selection = useRowSelection<number>();
+  const selectedTransactions = useMemo(
+    () =>
+      transactions
+        .filter(hasTransactionId)
+        .filter((transaction) => selection.selectedKeys.has(transaction.Id)),
+    [transactions, selection.selectedKeys],
+  );
+  const selectedCount = selectedTransactions.length;
+  const selectableIdsOnPage = listView.visibleRows
+    .filter(hasTransactionId)
+    .map((transaction) => transaction.Id);
+
+  const csvExport = useTransactionRecordsExport();
+
+  /** BR7: the file lists its records in the list's current sort order. */
+  const inCurrentSortOrder = (records: readonly TransactionRead[]) =>
+    sortRows(
+      records,
+      TRANSACTION_RECORDS_SORT_VALUE_OF[listView.sort.column],
+      listView.sort.direction,
+    );
+
+  // BR7, BR8: a selected export writes only the selected records, whatever the filters;
+  // success clears the selection, failure keeps it.
+  const exportSelectedRecords = async () => {
+    const exported = await csvExport.exportRecords(
+      inCurrentSortOrder(selectedTransactions),
+    );
+    if (exported) selection.clearSelection();
+  };
+
+  const exportButtonLabel =
+    selectedCount > 0 ? `Export ${selectedCount} to CSV` : 'Export to CSV';
 
   // BR3: changing any filter returns the list to page 1.
   const changeFilter = (key: TransactionFilterKey, value: string) => {
@@ -88,6 +143,33 @@ export function TransactionRecordsScreen() {
         onValueChange={changeFilter}
         onClearAll={clearAllFilters}
       />
+
+      {state.status === 'loaded' && (
+        <SelectionBar
+          selectedCount={selectedCount}
+          noun={TRANSACTION_NOUN}
+          nothingSelectedText="Select transactions, or filter the list, to export them to CSV."
+          onClearSelection={selection.clearSelection}
+        >
+          <Button
+            variant="secondary"
+            disabled={csvExport.isExporting || selectedCount === 0}
+            onClick={() => void exportSelectedRecords()}
+          >
+            {csvExport.isExporting ? (
+              <>
+                <LoaderCircle aria-hidden="true" className="animate-spin" />
+                Exporting…
+              </>
+            ) : (
+              <>
+                <Download aria-hidden="true" />
+                {exportButtonLabel}
+              </>
+            )}
+          </Button>
+        </SelectionBar>
+      )}
 
       <div className="space-y-3">
         {state.status === 'loading' && (
@@ -148,6 +230,12 @@ export function TransactionRecordsScreen() {
             transactions={listView.visibleRows}
             sort={listView.sort}
             onSort={listView.sortBy}
+            isSelected={selection.isSelected}
+            onSelectedChange={selection.setSelected}
+            pageSelectionState={selection.pageSelectionStateOf(
+              selectableIdsOnPage,
+            )}
+            onTogglePage={() => selection.togglePage(selectableIdsOnPage)}
           />
         )}
 

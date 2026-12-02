@@ -8,6 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
+    // Full-page screen tests take 1–3 s alone but over 5 s (Vitest's default) when every
+    // worker runs one at once, so a whole-suite run needs a wider wall-clock budget.
+    testTimeout: 15_000,
     include: [
       'src/**/__tests__/**/*.[jt]s?(x)',
       'src/**/?(*.)+(test).[jt]s?(x)',

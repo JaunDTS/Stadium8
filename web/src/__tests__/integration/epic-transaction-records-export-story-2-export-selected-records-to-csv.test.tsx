@@ -82,6 +82,8 @@ const NOTHING_SELECTED_TEXT =
   'Select transactions, or filter the list, to export them to CSV.';
 const SELECT_ALL_ON_PAGE_LABEL = 'Select all transaction records on this page';
 const EXPORT_FILE_NAME_PATTERN = 'transaction-records-\\d{8}-\\d{4}\\.csv';
+/** An approve or reject action. Whole words, so the "Rejection reason" column's sort button is not one. */
+const APPROVE_OR_REJECT_ACTION_NAME = /\b(approve|reject)\b/i;
 
 /** Every reference in `createMixedTransactions()` — Imported ×5, Approved ×2, Rejected ×1. */
 const MIXED_REFERENCES = [
@@ -246,7 +248,7 @@ describe('Epic transaction-records-export, Story 2: Export selected records to C
       screen.getByRole('button', { name: 'Export to CSV' }),
     ).toBeDisabled();
     expect(
-      screen.queryByRole('button', { name: /approve|reject/i }),
+      screen.queryByRole('button', { name: APPROVE_OR_REJECT_ACTION_NAME }),
     ).not.toBeInTheDocument();
 
     await user.click(rowCheckboxFor(APPROVED_REFERENCE));
@@ -256,7 +258,7 @@ describe('Epic transaction-records-export, Story 2: Export selected records to C
       screen.getByRole('button', { name: 'Export 2 to CSV' }),
     ).toBeEnabled();
     expect(
-      screen.queryByRole('button', { name: /approve|reject/i }),
+      screen.queryByRole('button', { name: APPROVE_OR_REJECT_ACTION_NAME }),
     ).not.toBeInTheDocument();
 
     // A filter matching three other records leaves the button counting the selection.

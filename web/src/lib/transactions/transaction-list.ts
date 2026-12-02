@@ -11,6 +11,13 @@ export async function loadTransactions(): Promise<TransactionRead[]> {
   return transactionList.Transactions ?? [];
 }
 
+/** Whether the transaction has the Id that identifies it (e.g. as a selection key). */
+export function hasTransactionId(
+  transaction: TransactionRead,
+): transaction is TransactionRead & { Id: number } {
+  return typeof transaction.Id === 'number';
+}
+
 /**
  * How many transactions still await a decision (status Imported). The back-end has no
  * count endpoint, so this counts them in the full transactions list.

@@ -18,3 +18,9 @@
 - **What happened:** The `(authenticated)` layout gated on `cookies().has('session')` and then called `redirect(SCREEN_PATHS.signIn)`. The validator only recognises a redirect whose target is a string literal (`'/sign-in'`), or one of the named `require*` helpers, so it reported every page under the group as "Protected page missing session validation" (6 RBAC errors).
 - **Workaround:** Moved the check into a `requireSession()` helper, which the validator recognises by name.
 - **Suggestion:** Treat `redirect(<identifier>)` together with a `cookies()` presence check as a gate, or resolve simple constant targets.
+
+## [template] Vitest's 5 s default timeout is too short for full-page tests in a whole-suite run
+- Symptom: `(cd web && npm test)` failed 9 tests with "Test timed out in 5000ms", among them transaction-approval tests that had passed before. Each took 1–3 s alone but over 5 s when all 13 workers on a 14-core Windows machine ran full-page React Testing Library renders at once. With `--maxWorkers=6` they all passed.
+- Workaround applied: set `testTimeout: 15_000` in `web/vitest.config.ts`, with a comment saying why.
+- Suggested fix: ship a wider `testTimeout` (or a capped `maxWorkers`) in the template's `vitest.config.ts`, since every screen test renders a whole page.
+- Affected: `web/vitest.config.ts`.

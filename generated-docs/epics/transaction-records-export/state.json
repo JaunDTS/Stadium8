@@ -13,7 +13,9 @@
       "Verify Transaction records shows every transaction with its decision details: the app assumes the transaction list returns every transaction from every file, including Approved and Rejected ones, with the rejection reason, who changed it and when filled in. If the back-end leaves decided transactions out or omits those details, records will look missing or show \"—\" where you expect a name or date — and the exported file will be missing them too.",
       "Verify what appears under \"Rejection reason\": the app shows whatever note the back-end stores on a transaction, whatever its status. If the back-end also stores notes on approved or untouched transactions (its own example shows \"Reviewed and approved\"), those notes will appear under the \"Rejection reason\" heading and in the exported file.",
       "Check a not-yet-decided record: its \"Changed by\" and \"Changed on\" show whatever the back-end sends (e.g. who imported it and when), exactly as received.",
-      "When the records take more than 3 seconds to load, the screen says \"Still loading transaction records…\" (the design didn't give this wording)."
+      "When the records take more than 3 seconds to load, the screen says \"Still loading transaction records…\" (the design didn't give this wording).",
+      "A failed export's message stays on screen until you dismiss it, rather than fading after 6 seconds.",
+      "Open an exported file in your spreadsheet program: accented letters, descriptions with commas or quotes, and the description with a line break each stay intact in their own cell."
     ],
     "manualTestResults": [],
     "parkedDesignUpdate": false,
@@ -22,10 +24,28 @@
   },
   "phase": "BUILD",
   "stories": {
-    "1": { "storyId": "f913c77e-609a-4ebe-a5e0-42596ff1cc45", "status": "complete", "e2eStatus": "deferred", "startedAt": "2026-12-02T09:25:03.000Z", "completedAt": "2026-12-02T09:30:42.000Z" },
-    "2": { "storyId": "aec0b9c9-edb3-4d98-8e90-2ef26943ce89", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null },
-    "3": { "storyId": "13599dc2-850a-4559-ab86-bca20f3ac3c6", "status": "pending", "e2eStatus": "deferred", "startedAt": null, "completedAt": null }
+    "1": {
+      "storyId": "f913c77e-609a-4ebe-a5e0-42596ff1cc45",
+      "status": "complete",
+      "e2eStatus": "deferred",
+      "startedAt": "2026-12-02T09:25:03.000Z",
+      "completedAt": "2026-12-02T09:30:42.000Z"
+    },
+    "2": {
+      "storyId": "aec0b9c9-edb3-4d98-8e90-2ef26943ce89",
+      "status": "complete",
+      "e2eStatus": "deferred",
+      "startedAt": "2026-12-02T09:31:31.000Z",
+      "completedAt": "2026-12-02T09:42:32.000Z"
+    },
+    "3": {
+      "storyId": "13599dc2-850a-4559-ab86-bca20f3ac3c6",
+      "status": "pending",
+      "e2eStatus": "deferred",
+      "startedAt": null,
+      "completedAt": null
+    }
   },
   "halt": null,
-  "lastUpdated": "2026-12-02T00:00:00.000Z"
+  "lastUpdated": "2026-12-02T09:42:32.000Z"
 }
