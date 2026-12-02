@@ -158,8 +158,12 @@ export const createMixedTransactions = (): TransactionRead[] => [
 /**
  * `count` undecided transactions from one file, newest first, each with a distinct
  * Reference, Description, Amount and date — for paging (default page size 20) and the
- * 50-row render budget. Ids run from `count` down to 1.
+ * 50-row render budget. Ids run from `IMPORTED_TRANSACTIONS_FIRST_ID + count - 1` down to
+ * `IMPORTED_TRANSACTIONS_FIRST_ID`, clear of `createMixedTransactions()` (Ids 1–8), so the two
+ * sets combine into one list with unique Ids — as the real API always returns.
  */
+export const IMPORTED_TRANSACTIONS_FIRST_ID = 101;
+
 export const createImportedTransactions = (count: number): TransactionRead[] =>
   Array.from({ length: count }, (_unused, index) => {
     const sequence = count - index;
@@ -168,7 +172,7 @@ export const createImportedTransactions = (count: number): TransactionRead[] =>
     const hour = String(8 + Math.floor(minutesPastStart / 60)).padStart(2, '0');
     const minute = String(minutesPastStart % 60).padStart(2, '0');
     return createTransaction({
-      Id: sequence,
+      Id: IMPORTED_TRANSACTIONS_FIRST_ID + sequence - 1,
       FileLogId: 2,
       FileName: 'transactions_2026-04-16.csv',
       Reference: `TXN-20260416-${paddedSequence}`,

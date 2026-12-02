@@ -40,3 +40,8 @@
 - The review fixed three small issues on its own: a Cancel click in the reject dialog could fail to register after the empty-reason message appeared; a transaction with no Reference had an unnamed checkbox; very large amounts showed garbled.
 - Fix from code review: once an approve or reject finishes, the transactions it succeeded on show as decided straight away. They have their new status and the Approver's name, and can't be ticked again. The refreshed list then replaces them, and if that refresh fails they still show as decided, so a second decision can't hit a confusing refusal from the back-end.
 - Fix from code review: on the Transactions screen the navigation's awaiting-decision count now comes from the screen's own list instead of a second request. It always matches what the screen shows, and the list is loaded once instead of twice. Other screens still load the count themselves.
+
+## Epic-end browser tests
+
+- The browser tests ran in the installed Google Chrome (your choice), because the bundled test browser could not be downloaded on this computer.
+- The filtering test failed because two sample-data sets were combined and some transactions ended up sharing the same Id, which the real system never does. The screen then showed leftover rows after filtering. We gave the sample data unique Ids. The app itself was fine, and the test still checks the same behaviour.
