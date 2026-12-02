@@ -44,6 +44,9 @@ export async function apiClient<T = unknown>(
     lastChangedUser,
     isBinaryResponse,
     requiresAuth,
+    // App data must always be fresh: without this the browser may answer a repeat GET
+    // (e.g. the file log reloaded after an upload) from its HTTP cache.
+    cache = 'no-store',
     ...fetchConfig
   } = config;
 
@@ -65,6 +68,7 @@ export async function apiClient<T = unknown>(
   try {
     const response = await fetch(url, {
       ...fetchConfig,
+      cache,
       headers,
       body: fetchConfig.body ?? undefined,
     });

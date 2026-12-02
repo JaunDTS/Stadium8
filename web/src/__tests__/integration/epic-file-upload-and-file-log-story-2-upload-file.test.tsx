@@ -30,7 +30,7 @@
  */
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import type { ReactElement } from 'react';
 
 // Import based on Story Metadata Target File — will fail until implemented (TDD red)
@@ -91,6 +91,8 @@ const NEW_FILE_ID = 7;
 const NEW_FILE_NAME = 'transactions_2026-04-21.csv';
 const DUPLICATE_FILE_NAME = 'transactions_2026-04-15.csv';
 const UPLOAD_ENDPOINT = '/transactions-api/v1/files/upload';
+/** "Every couple of seconds": how often the log is re-checked for a just-uploaded file. */
+const UPLOADED_FILE_RECHECK_INTERVAL_MS = 2_000;
 
 const newlyUploadedFile = createFileLog({
   Id: NEW_FILE_ID,
@@ -215,6 +217,10 @@ describe('Epic file-upload-and-file-log, Story 2: Upload a transactions file', (
     mockApiClient.mockImplementation((endpoint: string) =>
       endpoint === '/v1/files/upload' ? backend.upload() : respondTo(endpoint),
     );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   // AC-1
@@ -405,6 +411,69 @@ describe('Epic file-upload-and-file-log, Story 2: Upload a transactions file', (
     expect(
       within(reloadedTable).getByRole('columnheader', { name: 'Records' }),
     ).toHaveAttribute('aria-sort', 'none');
+  });
+
+  // AC-4
+  it('lists and selects the new file without a page refresh when the back-end adds it to the log a moment after the upload', async () => {
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      toFake: [
+        'setTimeout',
+        'clearTimeout',
+        'setInterval',
+        'clearInterval',
+        'Date',
+      ],
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    backend.upload = () =>
+      Promise.resolve(createUploadResponse({ Id: NEW_FILE_ID }));
+    renderScreen(<FilesPage />, FILE_IMPORTER_ROLE_NAME);
+
+    await user.upload(
+      await screen.findByLabelText('Choose file'),
+      transactionsFile(NEW_FILE_NAME),
+    );
+    await user.click(screen.getByRole('button', { name: 'Upload' }));
+    expect(await findUploadAlert()).toHaveTextContent(
+      `${NEW_FILE_NAME} was uploaded`,
+    );
+
+    const reloadedTable = await screen.findByRole('table', {
+      name: 'File log',
+    });
+    expect(fileNamesInOrder(reloadedTable)).toEqual(
+      createMixedFileLogEntries().map((file) => file.CurrentFileName),
+    );
+
+    await vi.advanceTimersByTimeAsync(UPLOADED_FILE_RECHECK_INTERVAL_MS);
+    expect(screen.getByRole('table', { name: 'File log' })).toBeInTheDocument();
+    expect(screen.queryByText('Loading files…')).not.toBeInTheDocument();
+
+    backend.fileLogEntries = [
+      newlyUploadedFile,
+      ...createMixedFileLogEntries(),
+    ];
+    await vi.advanceTimersByTimeAsync(UPLOADED_FILE_RECHECK_INTERVAL_MS);
+
+    await waitFor(() => {
+      expect(
+        fileNamesInOrder(screen.getByRole('table', { name: 'File log' }))[0],
+      ).toBe(NEW_FILE_NAME);
+    });
+    const newFileRow = screen
+      .getByRole('button', { name: NEW_FILE_NAME })
+      .closest('tr');
+    expect(newFileRow).toHaveAttribute('aria-selected', 'true');
+    expect(
+      screen.getByRole('region', { name: 'File details' }),
+    ).toHaveTextContent(NEW_FILE_NAME);
+    expect(
+      within(screen.getByRole('table', { name: 'File log' })).getByRole(
+        'columnheader',
+        { name: 'Process date' },
+      ),
+    ).toHaveAttribute('aria-sort', 'descending');
   });
 
   // AC-6

@@ -10,6 +10,7 @@
     ],
     "introducesSharedSurface": false,
     "unverifiedAssumptions": [
+      "Upload a file and check it appears at the top of the file log and is selected within a few seconds, without refreshing the page (this is the issue you reported; the app now always asks for fresh data and re-checks for up to 30 seconds).",
       "Verify the file statuses read and colour correctly: the app assumes the back-end uses the words 'Import successful', 'Validation failed' and 'Validating', and also uses 'Validating' to decide when to show 'Validation is in progress.'. If the back-end uses other words, every status shows as a plain grey label and a still-validating file may wrongly show 'All records passed validation.'.",
       "Verify a duplicate upload is reported as a failure: the app assumes a failed upload (including a duplicate file) comes back as an error and a successful one doesn't. If the back-end reports a duplicate as a normal reply with a warning inside it, the duplicate could look like a successful upload and show the success confirmation.",
       "Verify the Validation results table shows real columns and rows: the app builds the table from the back-end's column list and its failed-records text, which the API documentation only shows with unrelated sample data. If the real reply is shaped differently, the table could come up empty or with the wrong headings even though records failed.",
@@ -31,12 +32,36 @@
     "designFingerprint": null,
     "designDecisions": []
   },
-  "phase": "MANUAL-TEST",
+  "phase": "EPIC-END",
   "stories": {
-    "1": { "storyId": "ce1a9763-4b23-40e6-a50f-ac876e9ff5b9", "status": "complete", "e2eStatus": "passed", "startedAt": "2026-12-01T15:01:24.000Z", "completedAt": "2026-12-01T15:10:07.000Z" },
-    "2": { "storyId": "0c533086-6351-494a-9df9-37822bad429b", "status": "complete", "e2eStatus": "passed", "startedAt": "2026-12-01T15:11:00.000Z", "completedAt": "2026-12-01T15:17:09.000Z" },
-    "3": { "storyId": "a6cad61b-2de2-4304-b43d-70cf4c510b12", "status": "complete", "e2eStatus": "passed-after-fix", "startedAt": "2026-12-01T15:18:00.000Z", "completedAt": "2026-12-01T15:24:29.000Z" },
-    "4": { "storyId": "7547166f-d76f-4045-9419-bd42ac7214a9", "status": "complete", "e2eStatus": "passed", "startedAt": "2026-12-01T15:25:30.000Z", "completedAt": "2026-12-01T15:30:52.000Z" }
+    "1": {
+      "storyId": "ce1a9763-4b23-40e6-a50f-ac876e9ff5b9",
+      "status": "complete",
+      "e2eStatus": "passed",
+      "startedAt": "2026-12-01T15:01:24.000Z",
+      "completedAt": "2026-12-01T15:10:07.000Z"
+    },
+    "2": {
+      "storyId": "0c533086-6351-494a-9df9-37822bad429b",
+      "status": "complete",
+      "e2eStatus": "deferred",
+      "startedAt": "2026-12-01T15:11:00.000Z",
+      "completedAt": "2026-12-01T15:17:09.000Z"
+    },
+    "3": {
+      "storyId": "a6cad61b-2de2-4304-b43d-70cf4c510b12",
+      "status": "complete",
+      "e2eStatus": "passed-after-fix",
+      "startedAt": "2026-12-01T15:18:00.000Z",
+      "completedAt": "2026-12-01T15:24:29.000Z"
+    },
+    "4": {
+      "storyId": "7547166f-d76f-4045-9419-bd42ac7214a9",
+      "status": "complete",
+      "e2eStatus": "passed",
+      "startedAt": "2026-12-01T15:25:30.000Z",
+      "completedAt": "2026-12-01T15:30:52.000Z"
+    }
   },
   "halt": null,
   "lastUpdated": "2026-12-01T12:55:00.000Z"

@@ -40,3 +40,8 @@
 
 - Playwright's bundled Chromium couldn't be installed (a stalled download holding the install lock for 10+ minutes); at the user's direction the epic's specs ran in the installed Google Chrome (`PLAYWRIGHT_CHANNEL=chrome`).
 - First run: 5 of 6 passed. Story 3's "File details opens after upload" timed out because 'Choose file' was a label wrapping a hidden file input, so its button role resolved to an unclickable input. Fixed by making 'Choose file' a real button that opens the hidden input; all 6 pass on the re-run.
+
+## Manual test — fix cycle 1
+
+- Reported: against the real back-end, after a successful upload (green alert and toast shown) the new file wasn't listed in the file log until the page was refreshed.
+- Fixed (two likely causes, both addressed): the shared API client now asks for fresh data on every request instead of accepting a browser-cached copy; after an upload the Files screen quietly re-checks the file log every 2 s (up to 30 s) until the new file appears, then selects it.

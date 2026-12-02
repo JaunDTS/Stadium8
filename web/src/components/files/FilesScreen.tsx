@@ -10,6 +10,7 @@ import {
 import { FileLog } from '@/components/files/FileLog';
 import { UploadCard } from '@/components/files/UploadCard';
 import { useFileLogs } from '@/components/files/useFileLogs';
+import { useRecheckUntilUploadListed } from '@/components/files/useRecheckUntilUploadListed';
 import { useRecheckWhile } from '@/hooks/useRecheckWhile';
 import { appRoleOf } from '@/lib/auth/signed-in-user';
 import { isValidatingStatus } from '@/lib/files/file-status';
@@ -60,6 +61,12 @@ export function FilesScreen() {
     fileLogs.refresh,
   );
 
+  const awaitUploadedFileListing = useRecheckUntilUploadListed({
+    isLoaded: fileLogs.state.status === 'loaded',
+    files: fileLogs.files,
+    refresh: fileLogs.refresh,
+  });
+
   const openFilePicker = () => fileInputRef.current?.click();
 
   const selectFile = (fileId: number | undefined) => {
@@ -76,6 +83,7 @@ export function FilesScreen() {
   const showUploadedFile = (fileId: number | undefined) => {
     selectFile(fileId);
     setUploadCount((previousCount) => previousCount + 1);
+    awaitUploadedFileListing(fileId);
   };
 
   return (
