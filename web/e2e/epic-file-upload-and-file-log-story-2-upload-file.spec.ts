@@ -24,7 +24,7 @@
  *     intercept Node-side fetches (server components, route handlers, Server Actions).
  *   - A signed-in session is faked with an HttpOnly `session` cookie; app code never
  *     reads its value.
- *   - The file input is labelled "Choose file" (the ghost button wraps the hidden input).
+ *   - The "Choose file" button opens a hidden file input that carries the same label.
  *   - The file log is the table with a "File name" column header; the selected file's
  *     row carries `aria-selected="true"`. The pager shows "Page {p} of {pages}" with
  *     "Previous" / "Next" buttons, 20 rows per page by default.

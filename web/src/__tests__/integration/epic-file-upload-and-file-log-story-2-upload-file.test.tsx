@@ -13,9 +13,9 @@
  *
  * Contract this test assumes (will fail until implemented — TDD red):
  * - Upload card (File Importer only), heading "Upload a transactions file".
- * - The file input (accepts .csv,.txt) is labelled "Choose file" — e.g. the ghost
- *   "Choose file" button is the `<label>` that wraps the visually hidden input. Next
- *   to it: the chosen file's name, or "No file chosen".
+ * - The ghost "Choose file" button opens a visually hidden file input (accepts
+ *   .csv,.txt) that carries the same "Choose file" label. Next to it: the chosen
+ *   file's name, or "No file chosen".
  * - "Upload" button: disabled with no file; reads "Uploading…" and is disabled while
  *   the upload runs. No file-setting control exists — the single active setting is
  *   looked up from GET /v1/file-settings.
@@ -273,6 +273,10 @@ describe('Epic file-upload-and-file-log, Story 2: Upload a transactions file', (
     });
 
     await user.click(chooseFromEmptyLog);
+    expect(pickerOpened).toBe(true);
+
+    pickerOpened = false;
+    await user.click(screen.getByRole('button', { name: 'Choose file' }));
     expect(pickerOpened).toBe(true);
 
     await user.upload(fileInput, transactionsFile(NEW_FILE_NAME));

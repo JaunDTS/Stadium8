@@ -35,3 +35,8 @@
 
 - Fixed by the review: a failed or slow background re-check no longer hides File details or stops re-checking; a 200 reply whose MessageType is 'Error' (e.g. a duplicate) shows as a failed upload; cancelling the file picker keeps the already-chosen file.
 - Fixed in the follow-up: after a successful upload the file log returns to its default order (newest process date first) and page 1, so the new file is at the top; a finished file that wasn't imported successfully but lists no failed records says 'No failed records were reported for this file.' instead of claiming every record passed; keyboard users can Tab to a truncated file name in File details to see it in full.
+
+## Epic-end browser tests
+
+- Playwright's bundled Chromium couldn't be installed (a stalled download holding the install lock for 10+ minutes); at the user's direction the epic's specs ran in the installed Google Chrome (`PLAYWRIGHT_CHANNEL=chrome`).
+- First run: 5 of 6 passed. Story 3's "File details opens after upload" timed out because 'Choose file' was a label wrapping a hidden file input, so its button role resolved to an unclickable input. Fixed by making 'Choose file' a real button that opens the hidden input; all 6 pass on the re-run.

@@ -101,23 +101,28 @@ export function UploadCard({ fileInputRef, onUploaded }: UploadCardProps) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
+          {/* The native input stays out of the accessibility tree and tab order so the
+              "Choose file" button below is the one control people and assistive tech use. */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,.txt"
+            aria-label="Choose file"
+            aria-hidden="true"
+            tabIndex={-1}
+            className="sr-only"
+            disabled={isUploading}
+            onChange={chooseFile}
+          />
           <Button
-            asChild
+            type="button"
             variant="ghost"
-            className="border-input cursor-pointer border has-[input:disabled]:pointer-events-none has-[input:disabled]:opacity-50 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-solid"
+            className="border-input border"
+            disabled={isUploading}
+            onClick={() => fileInputRef.current?.click()}
           >
-            <label>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv,.txt"
-                className="sr-only"
-                disabled={isUploading}
-                onChange={chooseFile}
-              />
-              <FileUp aria-hidden="true" />
-              Choose file
-            </label>
+            <FileUp aria-hidden="true" />
+            Choose file
           </Button>
           <span
             className={
